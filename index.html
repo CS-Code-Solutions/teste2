@@ -1,628 +1,289 @@
 <!DOCTYPE html>
-<html lang="pt-BR" class="dark">
+<html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CS Player — SoundCloud</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <style>
-    :root {
-      --bg-void: #070709;
-      --bg-card: #13151b;
-      --silver: #e5e8ee;
-      --silver-muted: #949ba8;
-      --neon-pink: #ff2a85;
-      --neon-pink-glow: rgba(255, 42, 133, 0.4);
-    }
-
-    html, body {
-      height: 100dvh;
-      overflow: hidden;
-      background:
-        radial-gradient(circle at 80% 0%, rgba(255, 42, 133, 0.14), transparent 40%),
-        radial-gradient(circle at 10% 30%, rgba(229, 232, 238, 0.06), transparent 42%),
-        var(--bg-void);
-      color: var(--silver);
-    }
-
-    .silver-disc {
-      background: linear-gradient(145deg, #f5f7fa 0%, #c6cdd8 55%, #eef1f6 100%);
-      color: #070709;
-      box-shadow: 0 0 22px rgba(229, 232, 238, 0.2);
-    }
-
-    .neon-glow {
-      box-shadow: 0 0 20px var(--neon-pink-glow);
-    }
-
-    .wave-bar {
-      width: 3px;
-      border-radius: 999px;
-      transition: background-color 120ms ease;
-    }
-
-    .no-scrollbar::-webkit-scrollbar { display: none; }
-    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>CS Player</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="CS Player">
+<meta name="theme-color" content="#0b1115">
+<link rel="apple-touch-icon" href="data:image/png;base64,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">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;600;800&display=swap">
+<style>
+:root{--azul:#2436c9;--fundo:#1b2899;--papel:#eef0ff;--amarelo:#ffd23f;--vinil:#15131f}
+*{box-sizing:border-box;margin:0;padding:0}
+body{height:100dvh;max-width:440px;margin:auto;display:flex;flex-direction:column;background:var(--azul);color:var(--papel);font:400 14px "Onest",system-ui,sans-serif;overflow:hidden}
+button,input{font:inherit;color:inherit;border:0;background:none}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amarelo);outline-offset:2px}
+h1{font-size:40px;font-weight:800;line-height:1;letter-spacing:-.03em;margin-bottom:16px}
+main{flex:1;overflow-y:auto;padding:24px 18px}
+form{display:flex;gap:8px;margin-bottom:8px}
+input[type=url],input[type=text]{flex:1;min-width:0;background:var(--papel);color:var(--vinil);border-radius:8px;padding:12px}
+.ok{background:var(--amarelo);color:var(--vinil);font-weight:800;border-radius:8px;padding:0 16px}
+#aviso{min-height:20px;font-size:12px;margin-bottom:8px}
+.faixa{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #ffffff30}
+.faixa.atual b{color:var(--amarelo)}
+.capa{width:52px;height:52px;flex:none;border-radius:4px;background:var(--vinil) center/cover}
+.info{flex:1;min-width:0;text-align:left}
+.info b,.info span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.info span{font-size:12px;opacity:.75}
+.like{font-size:22px;padding:6px}
+.disco{width:min(68vw,270px,36dvh);aspect-ratio:1;margin:auto;border-radius:50%;display:grid;place-items:center;background:repeating-radial-gradient(circle,var(--vinil) 0 3px,#2b2839 4px 5px);box-shadow:0 18px 40px #0007;animation:girar 4s linear infinite paused}
+.disco div{width:48%;aspect-ratio:1;border-radius:50%;background:var(--amarelo) center/cover;border:5px solid var(--amarelo)}
+.tocando .disco{animation-play-state:running}
+@keyframes girar{to{transform:rotate(1turn)}}
+@media(prefers-reduced-motion:reduce){.disco{animation:none}}
+#mini{display:flex;align-items:center;gap:10px;background:var(--papel);color:var(--vinil);padding:10px 14px}
+.play{width:48px;height:48px;flex:none;border-radius:50%;background:var(--amarelo);color:var(--vinil);font-weight:800}
+nav{display:flex;background:var(--fundo);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:14px 0;border-top:3px solid transparent}
+nav button.ativo{border-color:var(--amarelo);font-weight:800}
+#full{position:fixed;inset:0;max-width:440px;margin:auto;background:var(--fundo);padding:18px 24px;display:flex;flex-direction:column;justify-content:space-between;text-align:center;overflow-y:auto;z-index:2}
+#full[hidden]{display:none}
+#full h2{font-size:24px;line-height:1.15}
+#barra{width:100%;accent-color:var(--amarelo)}
+.linha{display:flex;justify-content:space-between;align-items:center}
+.liga{color:var(--amarelo);font-weight:800;text-decoration:underline}
+a{color:inherit}
+/* visual inspirado no Onda */
+:root{--h:215;--c:.07;--azul:oklch(.215 calc(var(--c)*.38) var(--h));--fundo:oklch(.165 calc(var(--c)*.34) var(--h));--card:oklch(.285 calc(var(--c)*.5) var(--h));--papel:oklch(.97 .006 var(--h));--amarelo:oklch(.83 .1 var(--h));--vinil:oklch(.18 .03 var(--h))}
+main{padding-top:calc(24px + env(safe-area-inset-top))}
+h1{font-size:30px}
+.capa{background-color:var(--card);border-radius:10px}
+#mini{background:var(--card);color:var(--papel);margin:0 8px 8px;border-radius:16px}
+.disco{border-radius:18px;background:var(--card);animation:none}
+.disco div{width:100%;height:100%;border:0;border-radius:18px;background-color:var(--card)}
+#full{padding-top:calc(18px + env(safe-area-inset-top));gap:12px}
+#full[hidden]{display:flex;visibility:hidden}
+#sc{width:100%;height:120px;flex:none;border:0;border-radius:12px}
+</style>
 </head>
-<body class="w-full max-w-md mx-auto flex flex-col justify-between select-none relative">
+<body>
+<main id="tela"></main>
 
-  <!-- Conteúdo principal -->
-  <div class="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-2 overflow-hidden">
+<div id="mini">
+  <button class="info" id="abrir" aria-label="Abrir player"></button>
+  <button class="like" data-acao="curtir-atual"></button>
+  <button class="play" data-acao="play">▶</button>
+</div>
 
-    <!-- Topo -->
-    <header class="flex items-center justify-between mb-2 shrink-0">
-      <div class="flex items-center gap-2">
-        <span class="w-2 h-2 rounded-full bg-[#ff2a85] shadow-[0_0_8px_#ff2a85]"></span>
-        <span id="greetingText" class="text-xl font-bold tracking-tight text-[#f3f5f8]">Boa tarde</span>
-      </div>
-      <div class="flex items-center gap-1.5 text-[10px] text-[#949ba8]">
-        <span id="engineStatus" class="px-2 py-0.5 rounded-full border border-white/10 text-[#ff4796]">SC iniciando...</span>
-      </div>
-    </header>
+<nav>
+  <button data-aba="inicio">Início</button>
+  <button data-aba="buscar">Buscar</button>
+  <button data-aba="novidades">Novidades</button>
+  <button data-aba="biblioteca">Biblioteca</button>
+</nav>
 
-    <!-- ABA: INÍCIO -->
-    <section id="viewHome" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-hidden">
-      <div id="quickGrid" class="grid grid-cols-2 gap-2 shrink-0"></div>
-
-      <!-- Card destaque -->
-      <div id="featuredCard" class="relative rounded-2xl overflow-hidden border border-white/15 bg-[#12141b] h-[148px] shrink-0 flex items-center p-3 gap-3 cursor-pointer">
-        <img id="featuredBg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-[2px] scale-105" />
-        <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/95 via-[#070709]/70 to-[#ff2a85]/15"></div>
-
-        <img id="featuredThumb" src="" alt="" class="relative z-10 w-24 h-24 rounded-xl object-cover border border-white/15 bg-[#090a0d] shrink-0" />
-        <div class="relative z-10 min-w-0 flex-1 space-y-1">
-          <span class="text-[10px] uppercase tracking-widest font-semibold text-[#ff4796]">Em alta • SoundCloud</span>
-          <h2 id="featuredTitle" class="text-base font-bold text-[#f3f5f8] leading-tight line-clamp-2">Flickermood</h2>
-          <p id="featuredArtist" class="text-[11px] text-[#c6cdd8] truncate">Forss</p>
-        </div>
-        <button id="featuredPlayBtn" class="relative z-10 w-10 h-10 rounded-full silver-disc flex items-center justify-center shrink-0 hover:scale-105 transition">
-          <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-        </button>
-      </div>
-
-      <!-- Faixa horizontal Novidades -->
-      <div class="shrink-0 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[#f3f5f8]">Destaques SoundCloud</h3>
-          <button data-nav="novidades" class="nav-btn text-[11px] text-[#ff4796] hover:underline">Ver tudo</button>
-        </div>
-        <div id="homeNewsRow" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
-      </div>
-    </section>
-
-    <!-- ABA: BUSCAR (filtro local + colar link SoundCloud via oEmbed) -->
-    <section id="viewSearch" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-      <form id="searchForm" class="flex gap-2 shrink-0">
-        <input
-          id="searchInput"
-          type="text"
-          placeholder="Filtrar ou colar link do soundcloud.com..."
-          class="flex-1 bg-[#111319] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
-        />
-        <button type="submit" class="px-4 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white shrink-0">
-          Aplicar
-        </button>
-      </form>
-      <div id="searchStatus" class="text-[11px] text-[#949ba8] shrink-0">
-        100% SoundCloud • Cole um link para adicionar com capa e título automático.
-      </div>
-      <div id="searchList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
-    </section>
-
-    <!-- ABA: NOVIDADES -->
-    <section id="viewNovidades" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-      <div class="shrink-0">
-        <h2 class="text-sm font-bold text-[#f3f5f8]">Novidades SoundCloud</h2>
-        <p class="text-[10px] text-[#949ba8]">Faixas curadas e adições recentes na sua biblioteca</p>
-      </div>
-      <div id="newsList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
-    </section>
-
-    <!-- ABA: BIBLIOTECA -->
-    <section id="viewLibrary" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
-      <div class="flex gap-2 shrink-0 text-xs">
-        <button id="libTabLikes" class="px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold">
-          Curtidas (<span id="likesCount">0</span>)
-        </button>
-        <button id="libTabQueue" class="px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]">
-          Fila (<span id="queueCount">0</span>)
-        </button>
-      </div>
-      <div id="libraryList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
-    </section>
+<section id="full" hidden>
+  <div class="linha">
+    <button id="fechar">Fechar</button>
+    <a id="link" target="_blank" rel="noopener">Ouvir no SoundCloud</a>
   </div>
-
-  <!-- Mini-player flutuante -->
-  <div id="miniPlayer" class="mx-3 mb-2 rounded-2xl bg-[#14161e]/95 border border-white/15 backdrop-blur-md px-3 py-2 flex items-center gap-3 shrink-0 cursor-pointer">
-    <img id="miniCover" src="" alt="" class="w-10 h-10 rounded-lg object-cover bg-[#090a0d] shrink-0" />
-    <div class="min-w-0 flex-1">
-      <div id="miniTitle" class="text-xs font-semibold text-[#f3f5f8] truncate">Flickermood</div>
-      <div id="miniArtist" class="text-[10px] text-[#949ba8] truncate">Forss</div>
-    </div>
-    <button id="miniLikeBtn" class="p-1.5 text-base text-[#e5e8ee] hover:text-[#ff2a85]" title="Curtir">♡</button>
-    <button id="miniPlayBtn" class="w-9 h-9 rounded-full silver-disc flex items-center justify-center shrink-0" title="Play/Pause">
-      <svg id="miniPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-      <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-    </button>
+  <div class="disco"><div id="rotulo"></div></div>
+  <div><h2 id="titulo"></h2><p id="artista"></p></div>
+  <div>
+    <input type="range" id="barra" min="0" max="1000" value="0" aria-label="Posição da música">
+    <div class="linha"><span id="agora">0:00</span><span id="total">0:00</span></div>
   </div>
-
-  <!-- Barra inferior fixa -->
-  <nav class="shrink-0 border-t border-white/10 bg-[#070709]/95 backdrop-blur-md px-4 py-2 grid grid-cols-4 text-[10px]">
-    <button data-nav="home" class="nav-btn flex flex-col items-center gap-1 text-[#ff2a85]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
-      <span>Início</span>
-    </button>
-    <button data-nav="search" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-      <span>Buscar</span>
-    </button>
-    <button data-nav="novidades" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1L12 3z"/></svg>
-      <span>Novidades</span>
-    </button>
-    <button data-nav="library" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
-      <span>Biblioteca</span>
-    </button>
-  </nav>
-
-  <!-- Modal Player Full -->
-  <div id="fullPlayerModal" class="fixed inset-0 z-50 hidden bg-[#070709] flex flex-col justify-between p-5 max-w-md mx-auto">
-    <header class="flex items-center justify-between">
-      <button id="closeFullPlayer" class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:bg-white/10">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
-      </button>
-      <span class="text-xs font-semibold tracking-wide text-[#f3f5f8]">Tocando agora</span>
-      <a id="openScLink" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#ff4796] hover:underline">SC ↗</a>
-    </header>
-
-    <div class="space-y-5 flex-1 flex flex-col justify-center">
-      <img id="fullCover" src="" alt="" class="aspect-square w-full max-w-[300px] mx-auto rounded-3xl object-cover border border-white/15 bg-[#12141b]" />
-
-      <div class="flex items-start justify-between gap-3">
-        <div class="min-w-0">
-          <h2 id="fullTitle" class="text-xl font-bold text-[#f3f5f8] truncate">—</h2>
-          <p id="fullArtist" class="text-sm text-[#949ba8] truncate">—</p>
-        </div>
-        <button id="fullLikeBtn" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-lg shrink-0">♡</button>
-      </div>
-
-      <div class="space-y-1.5">
-        <div id="waveformEl" class="h-11 w-full flex items-center justify-between gap-[2px] cursor-pointer"></div>
-        <div class="flex justify-between text-[11px] text-[#949ba8] tabular-nums">
-          <span id="timeCurrent">0:00</span>
-          <span id="timeTotal">0:00</span>
-        </div>
-      </div>
-
-      <div class="flex items-center justify-between px-2">
-        <button id="shuffleBtn" class="p-2 text-[#949ba8] hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-        </button>
-        <button id="prevBtn" class="p-2 text-[#f3f5f8]">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-        </button>
-        <button id="fullPlayBtn" class="w-16 h-16 rounded-full silver-disc flex items-center justify-center neon-glow">
-          <svg id="fullPlayIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
-          <svg id="fullPauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-        </button>
-        <button id="nextBtn" class="p-2 text-[#f3f5f8]">
-          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
-        </button>
-        <button id="repeatBtn" class="p-2 text-[#949ba8] hover:text-white">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
-        </button>
-      </div>
-    </div>
-    <div class="h-2"></div>
+  <div class="linha">
+    <button data-acao="aleatorio">Aleatório</button>
+    <button data-acao="anterior" aria-label="Anterior">⏮</button>
+    <button class="play" data-acao="play">▶</button>
+    <button data-acao="proxima" aria-label="Próxima">⏭</button>
+    <button data-acao="repetir">Repetir</button>
   </div>
+  <button class="like" data-acao="curtir-atual"></button>
+  <iframe id="sc" allow="autoplay" title="Player do SoundCloud"></iframe>
+</section>
 
-  <!-- Widget oficial do SoundCloud oculto (1x1px) -->
-  <div class="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden">
-    <iframe
-      id="scWidget"
-      width="100%"
-      height="82"
-      scrolling="no"
-      frameborder="no"
-      allow="autoplay"
-      src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/forss/flickermood&color=%23ff2a85&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
-    ></iframe>
-  </div>
+<script src="https://w.soundcloud.com/player/api.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const FILA = 'cs_player_sc_only_queue_v1', CURTIDAS = 'cs_player_sc_only_likes_v1';
+const INICIAIS = [
+  {url:'https://soundcloud.com/forss/flickermood', title:'Flickermood', artist:'Forss'},
+  {url:'https://soundcloud.com/odesza/sets/a-moment-apart', title:'A Moment Apart', artist:'ODESZA'}
+];
+const ler = (k, padrao) => { try { return JSON.parse(localStorage.getItem(k)) || padrao; } catch { return padrao; } };
+let fila = ler(FILA, INICIAIS.map(t => ({...t})));
+if (!fila.length) fila = INICIAIS.map(t => ({...t}));
+let curtidas = ler(CURTIDAS, []);
+let atual = fila[0], aba = 'inicio', tocando = false, pronto = false, pendente = false;
+let aleatorio = false, repetir = false, duracao = 0, widget, som = null;
 
-  <script src="https://w.soundcloud.com/player/api.js"></script>
-  <script>
-    const QUEUE_KEY = 'cs_player_sc_only_queue_v1';
-    const LIKES_KEY = 'cs_player_sc_only_likes_v1';
+const salvar = () => { try { localStorage.setItem(FILA, JSON.stringify(fila)); localStorage.setItem(CURTIDAS, JSON.stringify(curtidas)); } catch {} };
+const esc = s => String(s || '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const fundo = u => u ? `style="background-image:url('${esc(encodeURI(u))}')"` : '';
+const tempo = ms => `${Math.floor(ms/60000)}:${String(Math.floor(ms/1000)%60).padStart(2,'0')}`;
+const coracao = url => curtidas.includes(url) ? '♥' : '♡';
 
-    const SC_NOVIDADES = [
-      { url: 'https://soundcloud.com/forss/flickermood', title: 'Flickermood', artist: 'Forss', artwork: '' },
-      { url: 'https://soundcloud.com/chilledcow/lofi-hip-hop-mix', title: 'Lofi Hip Hop Mix', artist: 'SoundCloud', artwork: '' },
-      { url: 'https://soundcloud.com/odesza/sets/a-moment-apart', title: 'A Moment Apart', artist: 'ODESZA', artwork: '' },
-      { url: 'https://soundcloud.com/kaytranada/at-all', title: 'At All', artist: 'KAYTRANADA', artwork: '' }
-    ];
+function linhas(lista, vazio) {
+  return lista.map(t => `<div class="faixa ${t.url === atual.url ? 'atual' : ''}">
+    <div class="capa" ${fundo(t.artwork)}></div>
+    <button class="info" data-tocar="${esc(t.url)}"><b>${esc(t.title)}</b><span>${esc(t.artist)}</span></button>
+    <button class="like" data-curtir="${esc(t.url)}" aria-label="Curtir">${coracao(t.url)}</button>
+  </div>`).join('') || `<p>${vazio}</p>`;
+}
 
-    let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || 'null') || [...SC_NOVIDADES];
-    let likedUrls = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
-    let currentIndex = 0;
-    let activeLibTab = 'likes';
-    let shuffleOn = false;
-    let repeatOn = false;
-    let isPlaying = false;
-    let durationMs = 0;
-    let progressPct = 0;
-    let widget = null;
-    let widgetReady = false;
+function desenhar() {
+  const h = new Date().getHours();
+  const telas = {
+    inicio: () => `<h1>${h < 5 ? 'Boa noite' : h < 12 ? 'Bom dia' : h < 18 ? 'Boa tarde' : 'Boa noite'}</h1>${linhas(fila, '')}`,
+    buscar: () => `<h1>Buscar</h1><form id="form"><input type="text" id="campo" placeholder="Nome ou link do SoundCloud" aria-label="Nome ou link"><button class="ok">Buscar</button></form><p id="aviso">Digite e toque em Buscar para pesquisar no SoundCloud. Depois cole aqui o link da faixa.</p><div id="resultados">${linhas(fila, '')}</div>`,
+    novidades: () => `<h1>Novidades</h1>${linhas(INICIAIS.map(i => fila.find(t => t.url === i.url) || i), '')}`,
+    biblioteca: () => `<h1>Curtidas</h1>${linhas(fila.filter(t => curtidas.includes(t.url)), 'Toque no ♡ de uma faixa para guardá-la aqui.')}`
+  };
+  $('#tela').innerHTML = telas[aba]();
+  document.querySelectorAll('[data-aba]').forEach(b => b.classList.toggle('ativo', b.dataset.aba === aba));
+  atualizar();
+}
 
-    const scIframe = document.getElementById('scWidget');
-    const waveformEl = document.getElementById('waveformEl');
-    const engineStatus = document.getElementById('engineStatus');
+let corDe = '';
+function cor(u) {
+  if (!u || u === corDe) return;
+  corDe = u;
+  const img = new Image();
+  img.crossOrigin = 'anonymous';
+  img.onload = () => { try {
+    const x = document.createElement('canvas').getContext('2d');
+    x.drawImage(img, 0, 0, 1, 1);
+    const [r, g, b] = x.getImageData(0, 0, 1, 1).data;
+    const max = Math.max(r, g, b), d = max - Math.min(r, g, b);
+    if (d < 12) return;
+    let h = max === r ? (g - b) / d : max === g ? 2 + (b - r) / d : 4 + (r - g) / d;
+    h = (h * 60 + 360) % 360;
+    // matiz HSL convertido para matiz OKLCH aproximado
+    const mapa = [29, 70, 110, 143, 195, 264, 328, 389];
+    const i = Math.floor(h / 60), f = h / 60 - i;
+    const pontos = [mapa[0], mapa[2], mapa[3], mapa[4], mapa[5], mapa[6], mapa[7]];
+    document.documentElement.style.setProperty('--h', pontos[i] + (pontos[i+1] - pontos[i]) * f);
+  } catch {} };
+  img.src = u;
+}
 
-    const hr = new Date().getHours();
-    document.getElementById('greetingText').textContent =
-      hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+function atualizar() {
+  const t = som || atual;
+  cor(t.artwork);
+  $('#abrir').innerHTML = `<b>${esc(t.title)}</b><span>${esc(t.artist)}</span>`;
+  $('#titulo').textContent = t.title;
+  $('#artista').textContent = t.artist || '';
+  $('#link').href = atual.url;
+  $('#rotulo').style.backgroundImage = t.artwork ? `url("${encodeURI(t.artwork)}")` : '';
+  document.body.classList.toggle('tocando', tocando);
+  document.querySelectorAll('[data-acao="play"]').forEach(b => { b.textContent = tocando ? '❚❚' : '▶'; b.setAttribute('aria-label', tocando ? 'Pausar' : 'Tocar'); });
+  document.querySelectorAll('[data-acao="curtir-atual"]').forEach(b => { b.textContent = coracao(atual.url); b.setAttribute('aria-label', 'Curtir'); });
+}
 
-    const BAR_COUNT = 56;
-    const barHeights = Array.from({ length: BAR_COUNT }, (_, i) => {
-      const w = Math.sin(i * 0.35) * 0.35 + Math.cos(i * 0.85) * 0.25 + 0.55;
-      return Math.max(20, Math.min(100, Math.round(w * 75)));
+function carregar(tocar) {
+  duracao = 0; som = null; $('#barra').value = 0; $('#agora').textContent = $('#total').textContent = '0:00';
+  widget.load(atual.play || atual.url, {auto_play: tocar, hide_related: true, show_comments: false});
+}
+
+function tocar(url) {
+  const t = fila.find(x => x.url === url) || INICIAIS.find(x => x.url === url);
+  if (!t) return;
+  if (!fila.includes(t)) { fila.push({...t}); salvar(); }
+  atual = fila.find(x => x.url === url);
+  tocando = false;
+  if (pronto) carregar(true); else pendente = true;
+  desenhar();
+}
+
+function pular(passo) {
+  let i = fila.indexOf(atual);
+  if (aleatorio && fila.length > 1) i += 1 + Math.floor(Math.random() * (fila.length - 1));
+  else i += passo;
+  tocar(fila[(i + fila.length) % fila.length].url);
+}
+
+function curtir(url) {
+  if (curtidas.includes(url)) curtidas = curtidas.filter(u => u !== url);
+  else {
+    curtidas.push(url);
+    const t = INICIAIS.find(x => x.url === url);
+    if (t && !fila.some(x => x.url === url)) fila.push({...t});
+  }
+  salvar(); desenhar();
+}
+
+async function dados(url) {
+  const r = await fetch('https://soundcloud.com/oembed?format=json&url=' + encodeURIComponent(url));
+  if (!r.ok) throw new Error();
+  const d = await r.json();
+  const m = /url=([^&"]+)/.exec(d.html || '');
+  return {url, play: m && decodeURIComponent(m[1]), title: d.title, artist: d.author_name, artwork: d.thumbnail_url || ''};
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  const {aba: nova, tocar: url, curtir: c, acao} = b.dataset;
+  if (nova) { aba = nova; desenhar(); }
+  if (url) tocar(url);
+  if (c) curtir(c);
+  if (acao === 'curtir-atual') curtir(atual.url);
+  if (acao === 'play' && pronto) widget.toggle();
+  if (acao === 'anterior') pular(-1);
+  if (acao === 'proxima') pular(1);
+  if (acao === 'aleatorio') { aleatorio = !aleatorio; b.classList.toggle('liga', aleatorio); }
+  if (acao === 'repetir') { repetir = !repetir; b.classList.toggle('liga', repetir); }
+  if (b.id === 'abrir') $('#full').hidden = false;
+  if (b.id === 'fechar') $('#full').hidden = true;
+});
+
+document.addEventListener('input', e => {
+  if (e.target.id !== 'campo') return;
+  const q = e.target.value.toLowerCase();
+  if (!q.includes('soundcloud.com')) $('#resultados').innerHTML = linhas(fila.filter(t => `${t.title} ${t.artist}`.toLowerCase().includes(q)), 'Nada com esse nome na sua fila.');
+});
+
+document.addEventListener('submit', async e => {
+  e.preventDefault();
+  const url = $('#campo').value.trim();
+  if (!/^https?:\/\/((www|m|on)\.)?soundcloud\.com\/.+/i.test(url)) { if (url) window.open('https://soundcloud.com/search?q=' + encodeURIComponent(url), '_blank'); return; }
+  $('#aviso').textContent = 'Procurando a faixa…';
+  try {
+    const t = await dados(url);
+    if (!fila.some(x => x.url === url)) fila.unshift(t);
+    salvar(); tocar(url);
+  } catch {
+    if ($('#aviso')) $('#aviso').textContent = 'Não encontrei essa faixa. Confira se o link é público.';
+  }
+});
+
+$('#barra').addEventListener('change', e => { if (duracao) widget.seekTo(e.target.value / 1000 * duracao); });
+
+desenhar();
+if (window.SC) {
+  $('#sc').src = 'https://w.soundcloud.com/player/?auto_play=false&url=' + encodeURIComponent(atual.play || atual.url);
+  widget = SC.Widget($('#sc'));
+  const E = SC.Widget.Events;
+  widget.bind(E.READY, () => { pronto = true; if (pendente) { pendente = false; carregar(true); } });
+  widget.bind(E.PLAY, () => {
+    tocando = true; atualizar();
+    widget.getDuration(d => { duracao = d; $('#total').textContent = tempo(d); });
+    widget.getCurrentSound(s => {
+      if (!s) return;
+      som = {title: s.title, artist: s.user?.username, artwork: s.artwork_url?.replace('-large', '-t500x500') || atual.artwork};
+      atualizar();
     });
+  });
+  widget.bind(E.PAUSE, () => { tocando = false; atualizar(); });
+  widget.bind(E.PLAY_PROGRESS, p => { $('#agora').textContent = tempo(p.currentPosition); $('#barra').value = p.relativePosition * 1000; });
+  widget.bind(E.FINISH, () => {
+    if (repetir) { widget.seekTo(0); widget.play(); }
+    else if (!atual.url.includes('/sets/')) pular(1);
+  });
+  widget.bind(E.ERROR, () => { tocando = false; som = {title: 'Essa faixa não pôde tocar', artist: 'Escolha outra ou confira o link'}; atualizar(); });
+} else {
+  $('#tela').insertAdjacentHTML('afterbegin', '<p>O SoundCloud não carregou. Verifique a conexão e recarregue a página.</p>');
+}
 
-    function renderWaveform() {
-      waveformEl.innerHTML = barHeights.map((h, i) => {
-        const pct = (i / (BAR_COUNT - 1)) * 100;
-        return `<span class="wave-bar ${pct <= progressPct ? 'bg-[#ff2a85]' : 'bg-white/25'}" style="height:${h}%"></span>`;
-      }).join('');
-    }
-
-    function escapeHtml(str = '') {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-      }[m]));
-    }
-
-    function fmtMs(ms) {
-      if (!Number.isFinite(ms) || ms < 0) return '0:00';
-      const s = Math.floor(ms / 1000);
-      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-    }
-
-    function isValidScUrl(u) {
-      return /^https?:\/\/(www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(u.trim());
-    }
-
-    function isLiked(url) { return likedUrls.includes(url); }
-
-    function saveState() {
-      localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-      localStorage.setItem(LIKES_KEY, JSON.stringify(likedUrls));
-    }
-
-    async function resolveOEmbed(url) {
-      const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`);
-      if (!res.ok) throw new Error('oEmbed falhou');
-      const data = await res.json();
-      return {
-        url,
-        title: data.title || 'Faixa do SoundCloud',
-        artist: data.author_name || 'SoundCloud',
-        artwork: data.thumbnail_url || ''
-      };
-    }
-
-    function syncMetaFromWidget() {
-      if (!widget) return;
-      widget.getCurrentSound((sound) => {
-        const t = queue[currentIndex];
-        if (!sound || !t) return;
-        if (sound.title) t.title = sound.title;
-        if (sound.user?.username) t.artist = sound.user.username;
-        if (sound.artwork_url) t.artwork = sound.artwork_url.replace('-large', '-t500x500');
-        saveState();
-        syncUI();
-        renderHome();
-      });
-      widget.getDuration((d) => {
-        durationMs = d || 0;
-        document.getElementById('timeTotal').textContent = fmtMs(durationMs);
-      });
-    }
-
-    function initWidget() {
-      if (!window.SC || !window.SC.Widget) {
-        engineStatus.textContent = 'Erro API SC';
-        return;
-      }
-      widget = SC.Widget(scIframe);
-      widget.bind(SC.Widget.Events.READY, () => {
-        widgetReady = true;
-        engineStatus.textContent = 'SC pronto';
-        syncMetaFromWidget();
-      });
-      widget.bind(SC.Widget.Events.PLAY, () => {
-        isPlaying = true;
-        engineStatus.textContent = 'Tocando';
-        syncUI();
-        syncMetaFromWidget();
-      });
-      widget.bind(SC.Widget.Events.PAUSE, () => {
-        isPlaying = false;
-        engineStatus.textContent = 'Pausado';
-        syncUI();
-      });
-      widget.bind(SC.Widget.Events.FINISH, () => {
-        if (repeatOn) playIndex(currentIndex);
-        else nextTrack();
-      });
-      widget.bind(SC.Widget.Events.PLAY_PROGRESS, (e) => {
-        const cur = e.currentPosition || 0;
-        document.getElementById('timeCurrent').textContent = fmtMs(cur);
-        if (durationMs > 0) {
-          progressPct = Math.min(100, (cur / durationMs) * 100);
-          renderWaveform();
-        }
-      });
-    }
-
-    function playIndex(idx) {
-      if (!queue[idx]) return;
-      currentIndex = idx;
-      syncUI();
-      if (!widgetReady || !widget) return;
-      durationMs = 0;
-      progressPct = 0;
-      renderWaveform();
-      widget.load(queue[idx].url, {
-        auto_play: true,
-        color: 'ff2a85',
-        hide_related: true,
-        show_comments: false,
-        show_user: true,
-        show_reposts: false,
-        show_teaser: false,
-        callback: () => syncMetaFromWidget()
-      });
-    }
-
-    function playByEncoded(enc) {
-      const item = JSON.parse(decodeURIComponent(enc));
-      let idx = queue.findIndex((t) => t.url === item.url);
-      if (idx === -1) {
-        queue.unshift(item);
-        idx = 0;
-        saveState();
-      }
-      playIndex(idx);
-    }
-
-    function toggleLike(encUrl) {
-      const url = decodeURIComponent(encUrl);
-      if (isLiked(url)) likedUrls = likedUrls.filter((u) => u !== url);
-      else likedUrls = [url, ...likedUrls];
-      saveState();
-      syncUI();
-      renderLibrary();
-      renderSearchList(document.getElementById('searchInput').value);
-      renderNovidadesList();
-    }
-
-    function nextTrack() {
-      if (!queue.length) return;
-      const idx = shuffleOn && queue.length > 1
-        ? (currentIndex + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length
-        : (currentIndex + 1) % queue.length;
-      playIndex(idx);
-    }
-
-    function prevTrack() {
-      if (!queue.length) return;
-      playIndex((currentIndex - 1 + queue.length) % queue.length);
-    }
-
-    function syncUI() {
-      const t = queue[currentIndex];
-      document.getElementById('likesCount').textContent = String(likedUrls.length);
-      document.getElementById('queueCount').textContent = String(queue.length);
-      document.getElementById('miniPlayIcon').classList.toggle('hidden', isPlaying);
-      document.getElementById('miniPauseIcon').classList.toggle('hidden', !isPlaying);
-      document.getElementById('fullPlayIcon').classList.toggle('hidden', isPlaying);
-      document.getElementById('fullPauseIcon').classList.toggle('hidden', !isPlaying);
-
-      if (!t) return;
-      document.getElementById('miniTitle').textContent = t.title;
-      document.getElementById('miniArtist').textContent = t.artist || 'SoundCloud';
-      document.getElementById('miniCover').src = t.artwork || '';
-      document.getElementById('fullTitle').textContent = t.title;
-      document.getElementById('fullArtist').textContent = t.artist || 'SoundCloud';
-      document.getElementById('fullCover').src = t.artwork || '';
-      document.getElementById('openScLink').href = t.url;
-
-      const liked = isLiked(t.url);
-      document.getElementById('miniLikeBtn').textContent = liked ? '♥' : '♡';
-      document.getElementById('miniLikeBtn').classList.toggle('text-[#ff2a85]', liked);
-      document.getElementById('fullLikeBtn').textContent = liked ? '♥' : '♡';
-      document.getElementById('fullLikeBtn').classList.toggle('text-[#ff2a85]', liked);
-    }
-
-    function rowHtml(track) {
-      const enc = encodeURIComponent(JSON.stringify(track));
-      const encUrl = encodeURIComponent(track.url);
-      const liked = isLiked(track.url);
-      return `
-        <div class="flex items-center gap-3 p-2 rounded-xl bg-[#13151b] border border-white/10">
-          <img src="${escapeHtml(track.artwork || '')}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
-          <button onclick="playByEncoded('${enc}')" class="min-w-0 flex-1 text-left">
-            <div class="text-xs font-semibold text-[#f3f5f8] truncate">${escapeHtml(track.title)}</div>
-            <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist || 'SoundCloud')}</div>
-          </button>
-          <button onclick="toggleLike('${encUrl}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
-            ${liked ? '♥' : '♡'}
-          </button>
-        </div>`;
-    }
-
-    function renderHome() {
-      document.getElementById('quickGrid').innerHTML = queue.slice(0, 4).map((t) => {
-        const enc = encodeURIComponent(JSON.stringify(t));
-        return `
-          <button onclick="playByEncoded('${enc}')" class="flex items-center gap-2.5 p-1.5 rounded-xl bg-[#15171e] border border-white/10 hover:border-[#ff2a85]/60 transition text-left overflow-hidden">
-            <img src="${escapeHtml(t.artwork || '')}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
-            <span class="text-[11px] font-semibold text-[#f3f5f8] line-clamp-2 leading-tight pr-1">${escapeHtml(t.title)}</span>
-          </button>`;
-      }).join('');
-
-      const feat = queue[0] || SC_NOVIDADES[0];
-      if (feat) {
-        document.getElementById('featuredTitle').textContent = feat.title;
-        document.getElementById('featuredArtist').textContent = feat.artist || 'SoundCloud';
-        document.getElementById('featuredThumb').src = feat.artwork || '';
-        document.getElementById('featuredBg').src = feat.artwork || '';
-        document.getElementById('featuredCard').onclick = () => playIndex(0);
-      }
-
-      document.getElementById('homeNewsRow').innerHTML = queue.map((t) => {
-        const enc = encodeURIComponent(JSON.stringify(t));
-        return `
-          <button onclick="playByEncoded('${enc}')" class="w-28 shrink-0 text-left space-y-1">
-            <div class="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-[#12141b]">
-              <img src="${escapeHtml(t.artwork || '')}" alt="" class="w-full h-full object-cover" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#ff2a85] text-[9px] font-bold text-white">SC</span>
-            </div>
-            <div class="text-[11px] font-medium text-[#f3f5f8] truncate">${escapeHtml(t.title)}</div>
-          </button>`;
-      }).join('');
-    }
-
-    function renderSearchList(filter = '') {
-      const q = filter.trim().toLowerCase();
-      const items = q
-        ? queue.filter((t) => `${t.title} ${t.artist || ''} ${t.url}`.toLowerCase().includes(q))
-        : queue;
-      document.getElementById('searchList').innerHTML = items.length
-        ? items.map(rowHtml).join('')
-        : '<p class="text-xs text-[#949ba8] text-center py-6">Nada na sua lista. Cole um link do SoundCloud acima.</p>';
-    }
-
-    function renderNovidadesList() {
-      document.getElementById('newsList').innerHTML = queue.map(rowHtml).join('');
-    }
-
-    function renderLibrary() {
-      const items = activeLibTab === 'likes'
-        ? queue.filter((t) => isLiked(t.url))
-        : queue;
-      document.getElementById('libraryList').innerHTML = items.length
-        ? items.map(rowHtml).join('')
-        : '<p class="text-xs text-[#949ba8] text-center py-6">Lista vazia.</p>';
-    }
-
-    function switchView(name) {
-      ['Home', 'Search', 'Novidades', 'Library'].forEach((v) => {
-        document.getElementById(`view${v}`).classList.toggle('hidden', v.toLowerCase() !== name);
-      });
-      document.querySelectorAll('nav .nav-btn').forEach((b) => {
-        const active = b.dataset.nav === name;
-        b.className = `nav-btn flex flex-col items-center gap-1 ${active ? 'text-[#ff2a85]' : 'text-[#949ba8]'}`;
-      });
-      if (name === 'search') renderSearchList(document.getElementById('searchInput').value);
-      if (name === 'novidades') renderNovidadesList();
-      if (name === 'library') renderLibrary();
-    }
-
-    document.querySelectorAll('.nav-btn').forEach((b) => {
-      b.addEventListener('click', () => switchView(b.dataset.nav));
-    });
-
-    document.getElementById('searchInput').addEventListener('input', (e) => {
-      if (!isValidScUrl(e.target.value)) renderSearchList(e.target.value);
-    });
-
-    document.getElementById('searchForm').addEventListener('submit', async (e) => {
-      e.preventDefault();
-      const input = document.getElementById('searchInput');
-      const status = document.getElementById('searchStatus');
-      const raw = input.value.trim();
-
-      if (isValidScUrl(raw)) {
-        status.textContent = 'Buscando dados da faixa via SoundCloud oEmbed...';
-        try {
-          const item = await resolveOEmbed(raw);
-          playByEncoded(encodeURIComponent(JSON.stringify(item)));
-          status.textContent = `Adicionada: ${item.title}`;
-        } catch {
-          playByEncoded(encodeURIComponent(JSON.stringify({ url: raw, title: 'Faixa do SoundCloud', artist: 'SoundCloud', artwork: '' })));
-          status.textContent = 'Adicionada à fila.';
-        }
-        input.value = '';
-        renderHome();
-        renderSearchList('');
-        return;
-      }
-
-      renderSearchList(raw);
-    });
-
-    document.getElementById('libTabLikes').addEventListener('click', () => {
-      activeLibTab = 'likes';
-      document.getElementById('libTabLikes').className = 'px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold';
-      document.getElementById('libTabQueue').className = 'px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]';
-      renderLibrary();
-    });
-    document.getElementById('libTabQueue').addEventListener('click', () => {
-      activeLibTab = 'queue';
-      document.getElementById('libTabQueue').className = 'px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold';
-      document.getElementById('libTabLikes').className = 'px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]';
-      renderLibrary();
-    });
-
-    function togglePlay(e) {
-      if (e) e.stopPropagation();
-      if (widgetReady && widget) widget.toggle();
-    }
-
-    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('fullPlayBtn').addEventListener('click', togglePlay);
-    document.getElementById('nextBtn').addEventListener('click', nextTrack);
-    document.getElementById('prevBtn').addEventListener('click', prevTrack);
-
-    document.getElementById('miniLikeBtn').addEventListener('click', (e) => {
-      e.stopPropagation();
-      if (queue[currentIndex]) toggleLike(encodeURIComponent(queue[currentIndex].url));
-    });
-    document.getElementById('fullLikeBtn').addEventListener('click', () => {
-      if (queue[currentIndex]) toggleLike(encodeURIComponent(queue[currentIndex].url));
-    });
-
-    document.getElementById('miniPlayer').addEventListener('click', () => {
-      document.getElementById('fullPlayerModal').classList.remove('hidden');
-    });
-    document.getElementById('closeFullPlayer').addEventListener('click', () => {
-      document.getElementById('fullPlayerModal').classList.add('hidden');
-    });
-
-    document.getElementById('shuffleBtn').addEventListener('click', (e) => {
-      shuffleOn = !shuffleOn;
-      e.currentTarget.classList.toggle('text-[#ff4796]', shuffleOn);
-    });
-    document.getElementById('repeatBtn').addEventListener('click', (e) => {
-      repeatOn = !repeatOn;
-      e.currentTarget.classList.toggle('text-[#ff4796]', repeatOn);
-    });
-
-    waveformEl.addEventListener('click', (e) => {
-      if (!widgetReady || !widget || !durationMs) return;
-      const rect = waveformEl.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
-      widget.seekTo(pct * durationMs);
-    });
-
-    renderWaveform();
-    renderHome();
-    renderSearchList();
-    renderNovidadesList();
-    syncUI();
-    initWidget();
-  </script>
+// Busca capas que ainda faltam
+Promise.all(fila.filter(t => !t.artwork).map(t => dados(t.url).then(d => Object.assign(t, d)).catch(() => {})))
+  .then(() => { salvar(); if (aba !== 'buscar') desenhar(); });
+</script>
 </body>
 </html>
