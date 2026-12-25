@@ -9,7 +9,6 @@
     :root {
       --bg-void: #070709;
       --bg-panel: #0e0f13;
-      --bg-card: #14161c;
       --border-silver: rgba(212, 216, 224, 0.14);
       --silver: #d4d8e0;
       --silver-muted: #8e95a2;
@@ -26,7 +25,7 @@
     }
 
     .glass-panel {
-      background: rgba(14, 15, 19, 0.88);
+      background: rgba(14, 15, 19, 0.9);
       backdrop-filter: blur(14px);
       border-color: var(--border-silver);
     }
@@ -50,7 +49,6 @@
       box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.25), 0 10px 28px -12px rgba(255, 42, 133, 0.45);
     }
 
-    /* Barra de progresso customizada prata -> rosa neon */
     input[type="range"].neon-range {
       -webkit-appearance: none;
       appearance: none;
@@ -80,7 +78,6 @@
 <body class="min-h-screen flex flex-col pb-28 selection:bg-[#ff2a85]/30 selection:text-white">
 
   <div class="flex flex-1 min-h-screen">
-    <!-- Sidebar (estilo referência, oculta em telas muito pequenas ou colapsável) -->
     <aside class="hidden md:flex md:w-60 shrink-0 flex-col justify-between glass-panel border-r p-4">
       <div class="space-y-6">
         <div class="flex items-center justify-between px-2">
@@ -97,7 +94,7 @@
           <button data-tab="discover" class="nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium">
             <span>Descobrir</span>
           </button>
-          <button data-tab="queue" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
+          <button data-tab="queue" class="nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
             <span>Minha Fila</span>
             <span id="queueCountBadge" class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-[#d4d8e0]">0</span>
           </button>
@@ -114,9 +111,7 @@
       </div>
     </aside>
 
-    <!-- Área principal -->
     <div class="flex-1 flex flex-col min-w-0">
-      <!-- Topbar com busca -->
       <header class="sticky top-0 z-20 glass-panel border-b px-4 md:px-6 py-3 flex items-center gap-3">
         <div class="md:hidden flex items-center gap-2 shrink-0">
           <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] shadow-[0_0_10px_#ff2a85]"></span>
@@ -154,18 +149,16 @@
             </div>
           </div>
 
-          <div class="flex items-center justify-between px-2 text-[11px]">
-            <span id="formFeedback" class="text-[#8e95a2]">
+          <div class="flex items-center justify-between px-2 text-[11px] gap-2">
+            <span id="formFeedback" class="text-[#8e95a2] truncate">
               Aceita watch?v=, youtu.be/, shorts/ ou ID de 11 chars.
             </span>
-            <span class="text-[#8e95a2] hidden sm:inline">Preto • Prata • Rosa Neon</span>
+            <span id="engineStatus" class="text-[#b4bcc9] shrink-0">Player: iniciando...</span>
           </div>
         </form>
       </header>
 
-      <!-- Conteúdo -->
       <main class="max-w-6xl w-full mx-auto px-4 md:px-6 py-6 space-y-7">
-        <!-- Hero Banner em destaque -->
         <section class="relative overflow-hidden rounded-2xl border border-white/15 bg-[#111319] min-h-[190px] flex items-end">
           <img
             id="heroCover"
@@ -188,7 +181,7 @@
               <p id="heroMeta" class="text-xs text-[#b4bcc9]">Modo áudio oculto • Sem backend</p>
             </div>
 
-            <div class="flex items-center gap-2.5 shrink-0">
+            <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
               <button
                 id="heroPlayBtn"
                 class="neon-btn px-5 py-2.5 rounded-full text-xs font-semibold text-white transition"
@@ -201,11 +194,19 @@
               >
                 Próxima
               </button>
+              <a
+                id="openYtLink"
+                href="https://www.youtube.com/watch?v=jfKfPfyJRdk"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="px-3.5 py-2.5 rounded-full border border-white/20 text-xs text-[#d4d8e0] hover:border-[#ff2a85] transition"
+              >
+                Abrir no YT
+              </a>
             </div>
           </div>
         </section>
 
-        <!-- Grade de faixas -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 id="sectionHeading" class="text-base md:text-lg font-semibold text-[#f3f5f8]">
@@ -225,7 +226,6 @@
     <div id="ytPlayer"></div>
   </div>
 
-  <!-- Dock inferior fixo -->
   <footer class="fixed bottom-0 left-0 right-0 z-30 glass-panel border-t px-4 py-3">
     <div class="max-w-6xl mx-auto flex flex-col gap-2">
       <div class="flex items-center justify-between gap-4">
@@ -266,7 +266,6 @@
     </div>
   </footer>
 
-  <!-- API oficial do YouTube -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
     const STORAGE_KEY = 'cs_player_yt_tracks_v1';
@@ -282,6 +281,8 @@
     let activeTab = 'discover';
     let currentIndex = 0;
     let player = null;
+    let playerReady = false;
+    let pendingPlayIndex = null;
     let isPlaying = false;
     let progressTimer = null;
 
@@ -291,6 +292,7 @@
     const heroCover = document.getElementById('heroCover');
     const heroMeta = document.getElementById('heroMeta');
     const dockThumb = document.getElementById('dockThumb');
+    const openYtLink = document.getElementById('openYtLink');
     const timeDisplay = document.getElementById('timeDisplay');
     const playPauseBtn = document.getElementById('playPauseBtn');
     const heroPlayBtn = document.getElementById('heroPlayBtn');
@@ -302,6 +304,7 @@
     const urlInput = document.getElementById('urlInput');
     const titleInput = document.getElementById('titleInput');
     const formFeedback = document.getElementById('formFeedback');
+    const engineStatus = document.getElementById('engineStatus');
     const ytSearchBtn = document.getElementById('ytSearchBtn');
     const queueCountBadge = document.getElementById('queueCountBadge');
     const trackCounter = document.getElementById('trackCounter');
@@ -311,7 +314,7 @@
     function extractVideoId(input) {
       const text = input.trim();
       if (/^[a-zA-Z0-9_-]{11}$/.test(text)) return text;
-      const match = text.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      const match = text.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
       return match ? match[1] : null;
     }
 
@@ -344,7 +347,7 @@
         ok: 'text-[#ff4796]'
       };
       formFeedback.textContent = msg;
-      formFeedback.className = colors[tone] || colors.neutral;
+      formFeedback.className = `${colors[tone] || colors.neutral} truncate`;
     }
 
     function updateProgressVisual(pct) {
@@ -361,6 +364,7 @@
       heroMeta.textContent = `ID ${track.id} • Modo áudio oculto`;
       heroCover.src = `https://i.ytimg.com/vi/${track.id}/maxresdefault.jpg`;
       dockThumb.src = thumb;
+      openYtLink.href = `https://www.youtube.com/watch?v=${track.id}`;
     }
 
     function getVisibleItems() {
@@ -427,7 +431,12 @@
       heroPlayBtn.textContent = playing ? '❚❚ Pausar' : '▶ Tocar';
     }
 
-    function onYouTubeIframeAPIReady() {
+    function initYouTubePlayer() {
+      if (player || !window.YT || !window.YT.Player) return;
+      const origin = window.location.origin && window.location.origin !== 'null'
+        ? window.location.origin
+        : undefined;
+
       player = new YT.Player('ytPlayer', {
         height: '1',
         width: '1',
@@ -436,17 +445,31 @@
           autoplay: 0,
           controls: 0,
           rel: 0,
-          playsinline: 1
+          playsinline: 1,
+          enablejsapi: 1,
+          ...(origin ? { origin } : {})
         },
         events: {
           onReady: () => {
+            playerReady = true;
+            engineStatus.textContent = 'Player: pronto';
             if (tracks[0]) syncHeroAndDock(tracks[0]);
             renderPlaylist();
             startProgressLoop();
+            if (pendingPlayIndex !== null) {
+              const idx = pendingPlayIndex;
+              pendingPlayIndex = null;
+              playIndex(idx);
+            }
+          },
+          onError: (e) => {
+            engineStatus.textContent = `Erro YT ${e.data}`;
+            setFeedback('Vídeo bloqueado para embed ou indisponível. Use "Abrir no YT".', 'warn');
           },
           onStateChange: (event) => {
             if (event.data === YT.PlayerState.PLAYING) {
               isPlaying = true;
+              engineStatus.textContent = 'Player: tocando';
               setPlayLabels(true);
               const data = player.getVideoData();
               const track = tracks[currentIndex];
@@ -459,6 +482,7 @@
               }
             } else if (event.data === YT.PlayerState.PAUSED) {
               isPlaying = false;
+              engineStatus.textContent = 'Player: pausado';
               setPlayLabels(false);
               renderPlaylist();
             } else if (event.data === YT.PlayerState.ENDED) {
@@ -469,18 +493,47 @@
       });
     }
 
+    window.onYouTubeIframeAPIReady = function () {
+      initYouTubePlayer();
+    };
+
+    // Fallback caso a API já esteja carregada antes do callback
+    const ytPoll = setInterval(() => {
+      if (window.YT && window.YT.Player) {
+        initYouTubePlayer();
+        clearInterval(ytPoll);
+      }
+    }, 300);
+    setTimeout(() => {
+      clearInterval(ytPoll);
+      if (!playerReady) engineStatus.textContent = 'Player: sem resposta (verifique bloqueio)';
+    }, 10000);
+
     function playIndex(idx) {
-      if (!player || !tracks[idx]) return;
+      if (!tracks[idx]) return;
       currentIndex = idx;
       const track = tracks[idx];
       syncHeroAndDock(track);
-      player.loadVideoById(track.id);
       renderPlaylist();
+
+      if (!playerReady || !player || typeof player.loadVideoById !== 'function') {
+        pendingPlayIndex = idx;
+        engineStatus.textContent = 'Player: carregando faixa...';
+        initYouTubePlayer();
+        return;
+      }
+
+      player.loadVideoById(track.id);
     }
 
     function togglePlay() {
-      if (!player || !tracks.length) return;
-      if (!player.getVideoData()?.video_id && tracks[currentIndex]) {
+      if (!tracks.length) return;
+      if (!playerReady || !player) {
+        playIndex(currentIndex);
+        return;
+      }
+      const currentVid = player.getVideoData?.()?.video_id;
+      if (!currentVid && tracks[currentIndex]) {
         playIndex(currentIndex);
         return;
       }
@@ -533,7 +586,7 @@
       }
       const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(termo)}`;
       window.open(url, '_blank', 'noopener,noreferrer');
-      setFeedback('Busca aberta no YouTube. Copie o link do vídeo e cole acima.', 'neutral');
+      setFeedback('Busca aberta no YouTube (sem busca interna). Copie o link e clique em Adicionar.', 'neutral');
     });
 
     addForm.addEventListener('submit', (e) => {
@@ -542,7 +595,7 @@
       const id = extractVideoId(raw);
 
       if (!id) {
-        setFeedback('Isso parece um nome, não um link/ID. Use "Buscar YT" e cole o link.', 'warn');
+        setFeedback('Isso é um nome, não um link/ID. Clique em "Buscar YT", copie o link e cole aqui.', 'warn');
         return;
       }
 
@@ -565,9 +618,15 @@
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
         document.querySelectorAll('.nav-tab').forEach((b) => {
-          b.className = 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition';
+          const badge = b.querySelector('#queueCountBadge');
+          b.className = badge
+            ? 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition'
+            : 'nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition';
         });
-        btn.className = 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium';
+        const hasBadge = btn.querySelector('#queueCountBadge');
+        btn.className = hasBadge
+          ? 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium'
+          : 'nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium';
 
         sectionHeading.textContent =
           activeTab === 'recent' ? 'Tocadas recentemente' :
