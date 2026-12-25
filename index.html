@@ -92,14 +92,18 @@
         </div>
 
         <nav class="space-y-1 text-sm">
-          <button data-tab="discover" class="nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium">
+          <button data-tab="discover" class="nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium">
             <span>Descobrir</span>
+          </button>
+          <button data-tab="likes" class="nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
+            <span>Curtidas</span>
+            <span id="likesCountBadge" class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-[#ff4796]">0</span>
           </button>
           <button data-tab="queue" class="nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
             <span>Minha Fila</span>
             <span id="queueCountBadge" class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-[#d4d8e0]">0</span>
           </button>
-          <button data-tab="recent" class="nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
+          <button data-tab="recent" class="nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
             <span>Recentes</span>
           </button>
         </nav>
@@ -157,7 +161,7 @@
 
           <div class="flex items-center justify-between px-2 text-[11px] gap-2">
             <span id="formFeedback" class="text-[#8e95a2] truncate">
-              Aceita links de música ou playlist do soundcloud.com.
+              Curtidas ficam salvas só no seu navegador (sem conta SC).
             </span>
             <span id="engineStatus" class="text-[#b4bcc9] shrink-0">Widget: iniciando...</span>
           </div>
@@ -197,6 +201,13 @@
                 ▶ Tocar
               </button>
               <button
+                id="heroLikeBtn"
+                class="px-4 py-2.5 rounded-full border border-white/20 text-xs font-semibold text-[#d4d8e0] hover:border-[#ff2a85] transition"
+                title="Curtir faixa atual"
+              >
+                ♡ Curtir
+              </button>
+              <button
                 id="heroNextBtn"
                 class="silver-chrome px-4 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition"
               >
@@ -233,7 +244,6 @@
   <!-- Dock inferior fixo com Widget oficial do SoundCloud -->
   <footer class="fixed bottom-0 left-0 right-0 z-30 glass-panel border-t px-4 py-3">
     <div class="max-w-6xl mx-auto flex flex-col gap-2.5">
-      <!-- Widget SC compacto (pode recolher pela sidebar) -->
       <div id="scWidgetWrap" class="w-full overflow-hidden rounded-lg border border-white/10 bg-[#090a0d]">
         <iframe
           id="scWidget"
@@ -281,6 +291,7 @@
   <script>
     const STORAGE_KEY = 'cs_player_sc_tracks_v1';
     const RECENT_KEY = 'cs_player_sc_recent_v1';
+    const LIKES_KEY = 'cs_player_sc_likes_v1';
 
     const defaultTracks = [
       { url: 'https://soundcloud.com/forss/flickermood', title: 'Flickermood — Forss', artist: 'Forss' },
@@ -289,6 +300,7 @@
 
     let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [...defaultTracks];
     let recentUrls = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    let likedUrls = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
     let activeTab = 'discover';
     let currentIndex = 0;
     let widget = null;
@@ -309,6 +321,7 @@
     const timeDisplay = document.getElementById('timeDisplay');
     const playPauseBtn = document.getElementById('playPauseBtn');
     const heroPlayBtn = document.getElementById('heroPlayBtn');
+    const heroLikeBtn = document.getElementById('heroLikeBtn');
     const heroNextBtn = document.getElementById('heroNextBtn');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
@@ -320,6 +333,7 @@
     const engineStatus = document.getElementById('engineStatus');
     const scSearchBtn = document.getElementById('scSearchBtn');
     const queueCountBadge = document.getElementById('queueCountBadge');
+    const likesCountBadge = document.getElementById('likesCountBadge');
     const trackCounter = document.getElementById('trackCounter');
     const sectionHeading = document.getElementById('sectionHeading');
     const resetDefaultBtn = document.getElementById('resetDefaultBtn');
@@ -334,6 +348,10 @@
       return /^https?:\/\/(www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(text.trim());
     }
 
+    function isLiked(url) {
+      return likedUrls.includes(url);
+    }
+
     function formatTime(ms) {
       if (!Number.isFinite(ms) || ms < 0) return '0:00';
       const totalSec = Math.floor(ms / 1000);
@@ -346,9 +364,36 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
     }
 
+    function saveLikes() {
+      localStorage.setItem(LIKES_KEY, JSON.stringify(likedUrls));
+    }
+
     function pushRecent(url) {
       recentUrls = [url, ...recentUrls.filter((x) => x !== url)].slice(0, 15);
       localStorage.setItem(RECENT_KEY, JSON.stringify(recentUrls));
+    }
+
+    function toggleLike(url) {
+      if (!url) return;
+      if (isLiked(url)) {
+        likedUrls = likedUrls.filter((u) => u !== url);
+        setFeedback('Removida das curtidas locais.', 'neutral');
+      } else {
+        likedUrls = [url, ...likedUrls];
+        setFeedback('Curtida salva no navegador.', 'ok');
+      }
+      saveLikes();
+      syncHeroLikeButton();
+      renderPlaylist();
+    }
+
+    function syncHeroLikeButton() {
+      const current = tracks[currentIndex];
+      const liked = current && isLiked(current.url);
+      heroLikeBtn.textContent = liked ? '♥ Curtida' : '♡ Curtir';
+      heroLikeBtn.className = liked
+        ? 'px-4 py-2.5 rounded-full border border-[#ff2a85] bg-[#ff2a85]/20 text-xs font-semibold text-[#ff4796] transition'
+        : 'px-4 py-2.5 rounded-full border border-white/20 text-xs font-semibold text-[#d4d8e0] hover:border-[#ff2a85] transition';
     }
 
     function setFeedback(msg, tone = 'neutral') {
@@ -376,7 +421,7 @@
       if (!track) return;
       nowTitle.textContent = track.title;
       heroTitle.textContent = track.title;
-      heroMeta.textContent = `${track.artist || 'SoundCloud'} • Atribuição mantida`;
+      heroMeta.textContent = `${track.artist || 'SoundCloud'} • Curtidas locais`;
       openScLink.href = track.url;
       if (track.artwork) {
         heroCover.src = track.artwork;
@@ -384,9 +429,16 @@
       } else {
         heroCover.classList.add('hidden');
       }
+      syncHeroLikeButton();
     }
 
     function getVisibleItems() {
+      if (activeTab === 'likes') {
+        return likedUrls
+          .map((url) => tracks.find((t) => t.url === url))
+          .filter(Boolean)
+          .map((track) => ({ track, index: tracks.indexOf(track) }));
+      }
       if (activeTab === 'recent') {
         return recentUrls
           .map((url) => tracks.find((t) => t.url === url))
@@ -398,6 +450,7 @@
 
     function renderPlaylist() {
       queueCountBadge.textContent = String(tracks.length);
+      likesCountBadge.textContent = String(likedUrls.length);
       const items = getVisibleItems();
       trackCounter.textContent = `${items.length} ${items.length === 1 ? 'faixa' : 'faixas'}`;
 
@@ -408,6 +461,7 @@
 
       playlistEl.innerHTML = items.map(({ track, index }) => {
         const active = index === currentIndex;
+        const liked = isLiked(track.url);
         return `
           <article class="rounded-xl bg-[#111319] border p-3 flex flex-col gap-2.5 transition ${
             active ? 'neon-ring' : 'border-white/10 hover:border-white/30'
@@ -421,13 +475,22 @@
                   ${escapeHtml(track.artist || 'SoundCloud')}
                 </div>
               </button>
-              <button
-                onclick="removeTrack(${index})"
-                class="text-[11px] text-[#8e95a2] hover:text-[#ff4796] px-1.5 py-0.5 shrink-0"
-                title="Remover"
-              >
-                ✕
-              </button>
+              <div class="flex items-center gap-1 shrink-0">
+                <button
+                  onclick="toggleLike(${JSON.stringify(track.url).replace(/"/g, '&quot;')})"
+                  class="text-sm px-1.5 py-0.5 transition ${liked ? 'text-[#ff2a85]' : 'text-[#8e95a2] hover:text-[#ff4796]'}"
+                  title="${liked ? 'Descurtir' : 'Curtir'}"
+                >
+                  ${liked ? '♥' : '♡'}
+                </button>
+                <button
+                  onclick="removeTrack(${index})"
+                  class="text-[11px] text-[#8e95a2] hover:text-[#ff4796] px-1.5 py-0.5"
+                  title="Remover"
+                >
+                  ✕
+                </button>
+              </div>
             </div>
 
             <div class="flex items-center justify-between pt-1">
@@ -563,6 +626,7 @@
       tracks.splice(idx, 1);
       if (currentIndex >= tracks.length) currentIndex = 0;
       saveTracks();
+      syncHeroAndDock(tracks[currentIndex]);
       renderPlaylist();
     }
 
@@ -613,21 +677,23 @@
       toggleWidgetBtn.textContent = widgetHidden ? 'Mostrar widget SC' : 'Ocultar widget SC';
     });
 
+    heroLikeBtn.addEventListener('click', () => {
+      if (tracks[currentIndex]) toggleLike(tracks[currentIndex].url);
+    });
+
     document.querySelectorAll('.nav-tab').forEach((btn) => {
       btn.addEventListener('click', () => {
         activeTab = btn.dataset.tab;
         document.querySelectorAll('.nav-tab').forEach((b) => {
-          const badge = b.querySelector('#queueCountBadge');
+          const badge = b.querySelector('span[id$="Badge"]');
           b.className = badge
             ? 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition'
-            : 'nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition';
+            : 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition';
         });
-        const hasBadge = btn.querySelector('#queueCountBadge');
-        btn.className = hasBadge
-          ? 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium'
-          : 'nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium';
+        btn.className = 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium';
 
         sectionHeading.textContent =
+          activeTab === 'likes' ? 'Faixas curtidas' :
           activeTab === 'recent' ? 'Tocadas recentemente' :
           activeTab === 'queue' ? 'Minha fila completa' :
           'Sua biblioteca na fila';
