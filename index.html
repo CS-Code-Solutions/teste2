@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>CS Player</title>
+  <title>CS Player — SoundCloud</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -47,92 +47,79 @@
 </head>
 <body class="w-full max-w-md mx-auto flex flex-col justify-between select-none relative">
 
-  <!-- Conteúdo principal (sem scroll vertical na tela inicial) -->
+  <!-- Conteúdo principal -->
   <div class="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-2 overflow-hidden">
 
-    <!-- Topo minimalista -->
+    <!-- Topo -->
     <header class="flex items-center justify-between mb-2 shrink-0">
       <div class="flex items-center gap-2">
         <span class="w-2 h-2 rounded-full bg-[#ff2a85] shadow-[0_0_8px_#ff2a85]"></span>
         <span id="greetingText" class="text-xl font-bold tracking-tight text-[#f3f5f8]">Boa tarde</span>
       </div>
-      <div class="flex items-center gap-1 text-[#c6cdd8]">
-        <button data-nav="novidades" class="nav-btn p-2 rounded-full hover:bg-white/10 transition" title="Novidades">
-          <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-        </button>
-        <button id="openSettingsBtn" class="p-2 rounded-full hover:bg-white/10 transition" title="Chave API">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
-          </svg>
-        </button>
+      <div class="flex items-center gap-1.5 text-[10px] text-[#949ba8]">
+        <span id="engineStatus" class="px-2 py-0.5 rounded-full border border-white/10 text-[#ff4796]">SC iniciando...</span>
       </div>
     </header>
 
-    <!-- ABA: INÍCIO (cabe tudo na tela sem arrastar para baixo) -->
+    <!-- ABA: INÍCIO -->
     <section id="viewHome" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-hidden">
-      <!-- Grade rápida 2x2 -->
       <div id="quickGrid" class="grid grid-cols-2 gap-2 shrink-0"></div>
 
-      <!-- Card destaque "Em alta agora" -->
+      <!-- Card destaque -->
       <div id="featuredCard" class="relative rounded-2xl overflow-hidden border border-white/15 bg-[#12141b] h-[148px] shrink-0 flex items-center p-3 gap-3 cursor-pointer">
         <img id="featuredBg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-[2px] scale-105" />
         <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/95 via-[#070709]/70 to-[#ff2a85]/15"></div>
 
         <img id="featuredThumb" src="" alt="" class="relative z-10 w-24 h-24 rounded-xl object-cover border border-white/15 bg-[#090a0d] shrink-0" />
         <div class="relative z-10 min-w-0 flex-1 space-y-1">
-          <span class="text-[10px] uppercase tracking-widest font-semibold text-[#ff4796]">Em alta agora</span>
-          <h2 id="featuredTitle" class="text-base font-bold text-[#f3f5f8] leading-tight line-clamp-2">Carregando...</h2>
-          <p id="featuredArtist" class="text-[11px] text-[#c6cdd8] truncate">Audius Cloud</p>
+          <span class="text-[10px] uppercase tracking-widest font-semibold text-[#ff4796]">Em alta • SoundCloud</span>
+          <h2 id="featuredTitle" class="text-base font-bold text-[#f3f5f8] leading-tight line-clamp-2">Flickermood</h2>
+          <p id="featuredArtist" class="text-[11px] text-[#c6cdd8] truncate">Forss</p>
         </div>
         <button id="featuredPlayBtn" class="relative z-10 w-10 h-10 rounded-full silver-disc flex items-center justify-center shrink-0 hover:scale-105 transition">
           <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
         </button>
       </div>
 
-      <!-- Faixa horizontal "Novidades / Em alta" -->
+      <!-- Faixa horizontal Novidades -->
       <div class="shrink-0 space-y-1.5">
         <div class="flex items-center justify-between">
-          <h3 class="text-sm font-bold text-[#f3f5f8]">Novidades para ouvir</h3>
+          <h3 class="text-sm font-bold text-[#f3f5f8]">Destaques SoundCloud</h3>
           <button data-nav="novidades" class="nav-btn text-[11px] text-[#ff4796] hover:underline">Ver tudo</button>
         </div>
         <div id="homeNewsRow" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
     </section>
 
-    <!-- ABA: BUSCAR -->
+    <!-- ABA: BUSCAR (filtro local + colar link SoundCloud via oEmbed) -->
     <section id="viewSearch" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
       <form id="searchForm" class="flex gap-2 shrink-0">
         <input
           id="searchInput"
           type="text"
-          placeholder="Buscar música ou artista..."
+          placeholder="Filtrar ou colar link do soundcloud.com..."
           class="flex-1 bg-[#111319] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
         />
         <button type="submit" class="px-4 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white shrink-0">
-          Buscar
+          Aplicar
         </button>
       </form>
-      <div id="searchStatus" class="text-[11px] text-[#949ba8] shrink-0">Pesquisa interna sem redirecionar.</div>
+      <div id="searchStatus" class="text-[11px] text-[#949ba8] shrink-0">
+        100% SoundCloud • Cole um link para adicionar com capa e título automático.
+      </div>
       <div id="searchList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
     </section>
 
-    <!-- ABA: NOVIDADES (Trending automático da nuvem) -->
+    <!-- ABA: NOVIDADES -->
     <section id="viewNovidades" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
-      <div class="flex items-center justify-between shrink-0">
-        <div>
-          <h2 class="text-sm font-bold text-[#f3f5f8]">Novidades da Nuvem</h2>
-          <p class="text-[10px] text-[#949ba8]">Atualizado automaticamente (Audius Trending)</p>
-        </div>
-        <button id="refreshNewsBtn" class="text-[11px] px-3 py-1 rounded-full border border-white/15 text-[#e5e8ee] hover:border-[#ff2a85]">
-          Atualizar
-        </button>
+      <div class="shrink-0">
+        <h2 class="text-sm font-bold text-[#f3f5f8]">Novidades SoundCloud</h2>
+        <p class="text-[10px] text-[#949ba8]">Faixas curadas e adições recentes na sua biblioteca</p>
       </div>
       <div id="newsList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
     </section>
 
-    <!-- ABA: BIBLIOTECA (Fila & Curtidas) -->
+    <!-- ABA: BIBLIOTECA -->
     <section id="viewLibrary" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
       <div class="flex gap-2 shrink-0 text-xs">
         <button id="libTabLikes" class="px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold">
@@ -150,8 +137,8 @@
   <div id="miniPlayer" class="mx-3 mb-2 rounded-2xl bg-[#14161e]/95 border border-white/15 backdrop-blur-md px-3 py-2 flex items-center gap-3 shrink-0 cursor-pointer">
     <img id="miniCover" src="" alt="" class="w-10 h-10 rounded-lg object-cover bg-[#090a0d] shrink-0" />
     <div class="min-w-0 flex-1">
-      <div id="miniTitle" class="text-xs font-semibold text-[#f3f5f8] truncate">Nenhuma faixa</div>
-      <div id="miniArtist" class="text-[10px] text-[#949ba8] truncate">Toque para escolher</div>
+      <div id="miniTitle" class="text-xs font-semibold text-[#f3f5f8] truncate">Flickermood</div>
+      <div id="miniArtist" class="text-[10px] text-[#949ba8] truncate">Forss</div>
     </div>
     <button id="miniLikeBtn" class="p-1.5 text-base text-[#e5e8ee] hover:text-[#ff2a85]" title="Curtir">♡</button>
     <button id="miniPlayBtn" class="w-9 h-9 rounded-full silver-disc flex items-center justify-center shrink-0" title="Play/Pause">
@@ -160,7 +147,7 @@
     </button>
   </div>
 
-  <!-- Barra de navegação inferior fixa -->
+  <!-- Barra inferior fixa -->
   <nav class="shrink-0 border-t border-white/10 bg-[#070709]/95 backdrop-blur-md px-4 py-2 grid grid-cols-4 text-[10px]">
     <button data-nav="home" class="nav-btn flex flex-col items-center gap-1 text-[#ff2a85]">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
@@ -180,14 +167,14 @@
     </button>
   </nav>
 
-  <!-- Modal Player Full (Now Playing com waveform) -->
+  <!-- Modal Player Full -->
   <div id="fullPlayerModal" class="fixed inset-0 z-50 hidden bg-[#070709] flex flex-col justify-between p-5 max-w-md mx-auto">
     <header class="flex items-center justify-between">
       <button id="closeFullPlayer" class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:bg-white/10">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
       </button>
       <span class="text-xs font-semibold tracking-wide text-[#f3f5f8]">Tocando agora</span>
-      <span class="w-9"></span>
+      <a id="openScLink" href="https://soundcloud.com" target="_blank" rel="noopener noreferrer" class="text-[11px] text-[#ff4796] hover:underline">SC ↗</a>
     </header>
 
     <div class="space-y-5 flex-1 flex flex-col justify-center">
@@ -231,47 +218,47 @@
     <div class="h-2"></div>
   </div>
 
-  <!-- Modal Chave API local -->
-  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
-    <div class="w-full max-w-sm rounded-2xl bg-[#111319] border border-white/15 p-4 space-y-3 text-xs">
-      <div class="flex items-center justify-between">
-        <span class="font-bold text-sm text-[#f3f5f8]">Fonte / Chave API</span>
-        <button id="closeSettingsBtn" class="text-[#949ba8] hover:text-white">✕</button>
-      </div>
-      <p class="text-[#949ba8]">Salva apenas no seu navegador (não vai para o GitHub).</p>
-      <select id="providerSelect" class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8]">
-        <option value="audius">Audius (grátis, sem chave)</option>
-        <option value="jamendo">Jamendo (client_id)</option>
-      </select>
-      <input id="apiKeyInput" type="password" placeholder="Cole sua chave pública..." class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8]" />
-      <button id="saveKeyBtn" class="w-full py-2 rounded-xl bg-[#ff2a85] text-white font-semibold">Salvar</button>
-    </div>
+  <!-- Widget oficial do SoundCloud oculto (1x1px) -->
+  <div class="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden">
+    <iframe
+      id="scWidget"
+      width="100%"
+      height="82"
+      scrolling="no"
+      frameborder="no"
+      allow="autoplay"
+      src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/forss/flickermood&color=%23ff2a85&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+    ></iframe>
   </div>
 
-  <audio id="audioEl" preload="metadata"></audio>
-
+  <script src="https://w.soundcloud.com/player/api.js"></script>
   <script>
-    const AUDIUS_BASE = 'https://api.audius.co/v1';
-    const APP_NAME = 'CSPlayer';
-    const QUEUE_KEY = 'cs_player_home_queue_v1';
-    const LIKES_KEY = 'cs_player_home_likes_v1';
-    const KEY_STORE = 'cs_player_api_cfg_v1';
+    const QUEUE_KEY = 'cs_player_sc_only_queue_v1';
+    const LIKES_KEY = 'cs_player_sc_only_likes_v1';
 
-    let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
-    let likedIds = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
-    let apiCfg = JSON.parse(localStorage.getItem(KEY_STORE) || '{"provider":"audius","key":""}');
-    let trendingTracks = [];
-    let searchResults = [];
+    const SC_NOVIDADES = [
+      { url: 'https://soundcloud.com/forss/flickermood', title: 'Flickermood', artist: 'Forss', artwork: '' },
+      { url: 'https://soundcloud.com/chilledcow/lofi-hip-hop-mix', title: 'Lofi Hip Hop Mix', artist: 'SoundCloud', artwork: '' },
+      { url: 'https://soundcloud.com/odesza/sets/a-moment-apart', title: 'A Moment Apart', artist: 'ODESZA', artwork: '' },
+      { url: 'https://soundcloud.com/kaytranada/at-all', title: 'At All', artist: 'KAYTRANADA', artwork: '' }
+    ];
+
+    let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || 'null') || [...SC_NOVIDADES];
+    let likedUrls = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
     let currentIndex = 0;
     let activeLibTab = 'likes';
     let shuffleOn = false;
     let repeatOn = false;
+    let isPlaying = false;
+    let durationMs = 0;
     let progressPct = 0;
+    let widget = null;
+    let widgetReady = false;
 
-    const audio = document.getElementById('audioEl');
+    const scIframe = document.getElementById('scWidget');
     const waveformEl = document.getElementById('waveformEl');
+    const engineStatus = document.getElementById('engineStatus');
 
-    // Saudação automática
     const hr = new Date().getHours();
     document.getElementById('greetingText').textContent =
       hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
@@ -295,125 +282,163 @@
       }[m]));
     }
 
-    function fmtTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+    function fmtMs(ms) {
+      if (!Number.isFinite(ms) || ms < 0) return '0:00';
+      const s = Math.floor(ms / 1000);
+      return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     }
 
-    function isLiked(id) { return likedIds.includes(id); }
+    function isValidScUrl(u) {
+      return /^https?:\/\/(www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(u.trim());
+    }
+
+    function isLiked(url) { return likedUrls.includes(url); }
 
     function saveState() {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
-      localStorage.setItem(LIKES_KEY, JSON.stringify(likedIds));
+      localStorage.setItem(LIKES_KEY, JSON.stringify(likedUrls));
     }
 
-    function mapAudius(t) {
+    async function resolveOEmbed(url) {
+      const res = await fetch(`https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`);
+      if (!res.ok) throw new Error('oEmbed falhou');
+      const data = await res.json();
       return {
-        id: `aud_${t.id}`,
-        title: t.title || 'Sem título',
-        artist: t.user?.name || 'Audius',
-        cover: t.artwork?.['480x480'] || t.artwork?.['150x150'] || '',
-        streamUrl: `${AUDIUS_BASE}/tracks/${t.id}/stream?app_name=${APP_NAME}`
+        url,
+        title: data.title || 'Faixa do SoundCloud',
+        artist: data.author_name || 'SoundCloud',
+        artwork: data.thumbnail_url || ''
       };
     }
 
-    async function loadNovidades() {
-      try {
-        const res = await fetch(`${AUDIUS_BASE}/tracks/trending?limit=16&app_name=${APP_NAME}`);
-        const json = await res.json();
-        trendingTracks = (json.data || []).map(mapAudius);
-        if (!queue.length && trendingTracks.length) {
-          queue = trendingTracks.slice(0, 6);
-          saveState();
-        }
+    function syncMetaFromWidget() {
+      if (!widget) return;
+      widget.getCurrentSound((sound) => {
+        const t = queue[currentIndex];
+        if (!sound || !t) return;
+        if (sound.title) t.title = sound.title;
+        if (sound.user?.username) t.artist = sound.user.username;
+        if (sound.artwork_url) t.artwork = sound.artwork_url.replace('-large', '-t500x500');
+        saveState();
+        syncUI();
         renderHome();
-        renderNovidadesList();
-        syncPlayerUI();
-      } catch {
-        document.getElementById('featuredTitle').textContent = 'Sem conexão';
-      }
+      });
+      widget.getDuration((d) => {
+        durationMs = d || 0;
+        document.getElementById('timeTotal').textContent = fmtMs(durationMs);
+      });
     }
 
-    async function searchCatalog(term) {
-      const q = term.trim();
-      const status = document.getElementById('searchStatus');
-      status.textContent = 'Buscando...';
-      try {
-        if (apiCfg.provider === 'jamendo' && apiCfg.key) {
-          const url = `https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(apiCfg.key)}&format=json&limit=15&audioformat=mp32&search=${encodeURIComponent(q)}`;
-          const res = await fetch(url);
-          const json = await res.json();
-          searchResults = (json.results || []).map((t) => ({
-            id: `jam_${t.id}`, title: t.name, artist: t.artist_name, cover: t.image || '', streamUrl: t.audio
-          }));
-        } else {
-          const url = `${AUDIUS_BASE}/tracks/search?query=${encodeURIComponent(q || 'lofi')}&app_name=${APP_NAME}`;
-          const res = await fetch(url);
-          const json = await res.json();
-          searchResults = (json.data || []).slice(0, 15).map(mapAudius);
+    function initWidget() {
+      if (!window.SC || !window.SC.Widget) {
+        engineStatus.textContent = 'Erro API SC';
+        return;
+      }
+      widget = SC.Widget(scIframe);
+      widget.bind(SC.Widget.Events.READY, () => {
+        widgetReady = true;
+        engineStatus.textContent = 'SC pronto';
+        syncMetaFromWidget();
+      });
+      widget.bind(SC.Widget.Events.PLAY, () => {
+        isPlaying = true;
+        engineStatus.textContent = 'Tocando';
+        syncUI();
+        syncMetaFromWidget();
+      });
+      widget.bind(SC.Widget.Events.PAUSE, () => {
+        isPlaying = false;
+        engineStatus.textContent = 'Pausado';
+        syncUI();
+      });
+      widget.bind(SC.Widget.Events.FINISH, () => {
+        if (repeatOn) playIndex(currentIndex);
+        else nextTrack();
+      });
+      widget.bind(SC.Widget.Events.PLAY_PROGRESS, (e) => {
+        const cur = e.currentPosition || 0;
+        document.getElementById('timeCurrent').textContent = fmtMs(cur);
+        if (durationMs > 0) {
+          progressPct = Math.min(100, (cur / durationMs) * 100);
+          renderWaveform();
         }
-        status.textContent = `${searchResults.length} resultado(s)`;
-        renderSearchList();
-      } catch {
-        status.textContent = 'Erro ao buscar.';
-      }
+      });
     }
 
-    function playTrack(track) {
-      if (!track?.streamUrl) return;
-      const idx = queue.findIndex((t) => t.id === track.id);
-      if (idx === -1) {
-        queue.unshift(track);
-        currentIndex = 0;
-      } else {
-        currentIndex = idx;
-      }
-      saveState();
-      audio.src = track.streamUrl;
-      audio.play().catch(() => {});
-      syncPlayerUI();
-      if ('mediaSession' in navigator) {
-        navigator.mediaSession.metadata = new MediaMetadata({
-          title: track.title,
-          artist: track.artist,
-          artwork: track.cover ? [{ src: track.cover, sizes: '512x512', type: 'image/jpeg' }] : []
-        });
-      }
+    function playIndex(idx) {
+      if (!queue[idx]) return;
+      currentIndex = idx;
+      syncUI();
+      if (!widgetReady || !widget) return;
+      durationMs = 0;
+      progressPct = 0;
+      renderWaveform();
+      widget.load(queue[idx].url, {
+        auto_play: true,
+        color: 'ff2a85',
+        hide_related: true,
+        show_comments: false,
+        show_user: true,
+        show_reposts: false,
+        show_teaser: false,
+        callback: () => syncMetaFromWidget()
+      });
     }
 
     function playByEncoded(enc) {
-      playTrack(JSON.parse(decodeURIComponent(enc)));
+      const item = JSON.parse(decodeURIComponent(enc));
+      let idx = queue.findIndex((t) => t.url === item.url);
+      if (idx === -1) {
+        queue.unshift(item);
+        idx = 0;
+        saveState();
+      }
+      playIndex(idx);
     }
 
-    function toggleLike(id) {
-      if (!id) return;
-      if (isLiked(id)) likedIds = likedIds.filter((x) => x !== id);
-      else likedIds = [id, ...likedIds];
+    function toggleLike(encUrl) {
+      const url = decodeURIComponent(encUrl);
+      if (isLiked(url)) likedUrls = likedUrls.filter((u) => u !== url);
+      else likedUrls = [url, ...likedUrls];
       saveState();
-      syncPlayerUI();
+      syncUI();
       renderLibrary();
+      renderSearchList(document.getElementById('searchInput').value);
+      renderNovidadesList();
     }
 
-    function syncPlayerUI() {
-      const t = queue[currentIndex];
-      const playing = !audio.paused && Boolean(audio.src);
-      document.getElementById('likesCount').textContent = String(likedIds.length);
-      document.getElementById('queueCount').textContent = String(queue.length);
+    function nextTrack() {
+      if (!queue.length) return;
+      const idx = shuffleOn && queue.length > 1
+        ? (currentIndex + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length
+        : (currentIndex + 1) % queue.length;
+      playIndex(idx);
+    }
 
-      document.getElementById('miniPlayIcon').classList.toggle('hidden', playing);
-      document.getElementById('miniPauseIcon').classList.toggle('hidden', !playing);
-      document.getElementById('fullPlayIcon').classList.toggle('hidden', playing);
-      document.getElementById('fullPauseIcon').classList.toggle('hidden', !playing);
+    function prevTrack() {
+      if (!queue.length) return;
+      playIndex((currentIndex - 1 + queue.length) % queue.length);
+    }
+
+    function syncUI() {
+      const t = queue[currentIndex];
+      document.getElementById('likesCount').textContent = String(likedUrls.length);
+      document.getElementById('queueCount').textContent = String(queue.length);
+      document.getElementById('miniPlayIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('miniPauseIcon').classList.toggle('hidden', !isPlaying);
+      document.getElementById('fullPlayIcon').classList.toggle('hidden', isPlaying);
+      document.getElementById('fullPauseIcon').classList.toggle('hidden', !isPlaying);
 
       if (!t) return;
       document.getElementById('miniTitle').textContent = t.title;
-      document.getElementById('miniArtist').textContent = t.artist;
-      document.getElementById('miniCover').src = t.cover || '';
+      document.getElementById('miniArtist').textContent = t.artist || 'SoundCloud';
+      document.getElementById('miniCover').src = t.artwork || '';
       document.getElementById('fullTitle').textContent = t.title;
-      document.getElementById('fullArtist').textContent = t.artist;
-      document.getElementById('fullCover').src = t.cover || '';
+      document.getElementById('fullArtist').textContent = t.artist || 'SoundCloud';
+      document.getElementById('fullCover').src = t.artwork || '';
+      document.getElementById('openScLink').href = t.url;
 
-      const liked = isLiked(t.id);
+      const liked = isLiked(t.url);
       document.getElementById('miniLikeBtn').textContent = liked ? '♥' : '♡';
       document.getElementById('miniLikeBtn').classList.toggle('text-[#ff2a85]', liked);
       document.getElementById('fullLikeBtn').textContent = liked ? '♥' : '♡';
@@ -422,70 +447,70 @@
 
     function rowHtml(track) {
       const enc = encodeURIComponent(JSON.stringify(track));
-      const liked = isLiked(track.id);
+      const encUrl = encodeURIComponent(track.url);
+      const liked = isLiked(track.url);
       return `
         <div class="flex items-center gap-3 p-2 rounded-xl bg-[#13151b] border border-white/10">
-          <img src="${escapeHtml(track.cover)}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
+          <img src="${escapeHtml(track.artwork || '')}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
           <button onclick="playByEncoded('${enc}')" class="min-w-0 flex-1 text-left">
             <div class="text-xs font-semibold text-[#f3f5f8] truncate">${escapeHtml(track.title)}</div>
-            <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist)}</div>
+            <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist || 'SoundCloud')}</div>
           </button>
-          <button onclick="toggleLike('${escapeHtml(track.id)}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
+          <button onclick="toggleLike('${encUrl}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
             ${liked ? '♥' : '♡'}
           </button>
         </div>`;
     }
 
     function renderHome() {
-      const quickSource = [...queue.slice(0, 4)];
-      while (quickSource.length < 4 && trendingTracks[quickSource.length]) {
-        quickSource.push(trendingTracks[quickSource.length]);
-      }
-
-      document.getElementById('quickGrid').innerHTML = quickSource.slice(0, 4).map((t) => {
+      document.getElementById('quickGrid').innerHTML = queue.slice(0, 4).map((t) => {
         const enc = encodeURIComponent(JSON.stringify(t));
         return `
           <button onclick="playByEncoded('${enc}')" class="flex items-center gap-2.5 p-1.5 rounded-xl bg-[#15171e] border border-white/10 hover:border-[#ff2a85]/60 transition text-left overflow-hidden">
-            <img src="${escapeHtml(t.cover)}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
+            <img src="${escapeHtml(t.artwork || '')}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
             <span class="text-[11px] font-semibold text-[#f3f5f8] line-clamp-2 leading-tight pr-1">${escapeHtml(t.title)}</span>
           </button>`;
       }).join('');
 
-      const feat = trendingTracks[0] || queue[0];
+      const feat = queue[0] || SC_NOVIDADES[0];
       if (feat) {
         document.getElementById('featuredTitle').textContent = feat.title;
-        document.getElementById('featuredArtist').textContent = feat.artist;
-        document.getElementById('featuredThumb').src = feat.cover || '';
-        document.getElementById('featuredBg').src = feat.cover || '';
-        document.getElementById('featuredCard').onclick = () => playTrack(feat);
+        document.getElementById('featuredArtist').textContent = feat.artist || 'SoundCloud';
+        document.getElementById('featuredThumb').src = feat.artwork || '';
+        document.getElementById('featuredBg').src = feat.artwork || '';
+        document.getElementById('featuredCard').onclick = () => playIndex(0);
       }
 
-      document.getElementById('homeNewsRow').innerHTML = trendingTracks.slice(1, 9).map((t) => {
+      document.getElementById('homeNewsRow').innerHTML = queue.map((t) => {
         const enc = encodeURIComponent(JSON.stringify(t));
         return `
           <button onclick="playByEncoded('${enc}')" class="w-28 shrink-0 text-left space-y-1">
             <div class="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-[#12141b]">
-              <img src="${escapeHtml(t.cover)}" alt="" class="w-full h-full object-cover" />
-              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#ff2a85] text-[9px] font-bold text-white">NOVO</span>
+              <img src="${escapeHtml(t.artwork || '')}" alt="" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#ff2a85] text-[9px] font-bold text-white">SC</span>
             </div>
             <div class="text-[11px] font-medium text-[#f3f5f8] truncate">${escapeHtml(t.title)}</div>
           </button>`;
       }).join('');
     }
 
-    function renderSearchList() {
-      document.getElementById('searchList').innerHTML = searchResults.length
-        ? searchResults.map(rowHtml).join('')
-        : '<p class="text-xs text-[#949ba8] text-center py-6">Nenhum resultado.</p>';
+    function renderSearchList(filter = '') {
+      const q = filter.trim().toLowerCase();
+      const items = q
+        ? queue.filter((t) => `${t.title} ${t.artist || ''} ${t.url}`.toLowerCase().includes(q))
+        : queue;
+      document.getElementById('searchList').innerHTML = items.length
+        ? items.map(rowHtml).join('')
+        : '<p class="text-xs text-[#949ba8] text-center py-6">Nada na sua lista. Cole um link do SoundCloud acima.</p>';
     }
 
     function renderNovidadesList() {
-      document.getElementById('newsList').innerHTML = trendingTracks.map(rowHtml).join('');
+      document.getElementById('newsList').innerHTML = queue.map(rowHtml).join('');
     }
 
     function renderLibrary() {
       const items = activeLibTab === 'likes'
-        ? queue.filter((t) => isLiked(t.id))
+        ? queue.filter((t) => isLiked(t.url))
         : queue;
       document.getElementById('libraryList').innerHTML = items.length
         ? items.map(rowHtml).join('')
@@ -500,6 +525,8 @@
         const active = b.dataset.nav === name;
         b.className = `nav-btn flex flex-col items-center gap-1 ${active ? 'text-[#ff2a85]' : 'text-[#949ba8]'}`;
       });
+      if (name === 'search') renderSearchList(document.getElementById('searchInput').value);
+      if (name === 'novidades') renderNovidadesList();
       if (name === 'library') renderLibrary();
     }
 
@@ -507,12 +534,34 @@
       b.addEventListener('click', () => switchView(b.dataset.nav));
     });
 
-    document.getElementById('searchForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      searchCatalog(document.getElementById('searchInput').value);
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      if (!isValidScUrl(e.target.value)) renderSearchList(e.target.value);
     });
 
-    document.getElementById('refreshNewsBtn').addEventListener('click', loadNovidades);
+    document.getElementById('searchForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = document.getElementById('searchInput');
+      const status = document.getElementById('searchStatus');
+      const raw = input.value.trim();
+
+      if (isValidScUrl(raw)) {
+        status.textContent = 'Buscando dados da faixa via SoundCloud oEmbed...';
+        try {
+          const item = await resolveOEmbed(raw);
+          playByEncoded(encodeURIComponent(JSON.stringify(item)));
+          status.textContent = `Adicionada: ${item.title}`;
+        } catch {
+          playByEncoded(encodeURIComponent(JSON.stringify({ url: raw, title: 'Faixa do SoundCloud', artist: 'SoundCloud', artwork: '' })));
+          status.textContent = 'Adicionada à fila.';
+        }
+        input.value = '';
+        renderHome();
+        renderSearchList('');
+        return;
+      }
+
+      renderSearchList(raw);
+    });
 
     document.getElementById('libTabLikes').addEventListener('click', () => {
       activeLibTab = 'likes';
@@ -529,34 +578,20 @@
 
     function togglePlay(e) {
       if (e) e.stopPropagation();
-      if (!audio.src && queue[currentIndex]) playTrack(queue[currentIndex]);
-      else if (audio.paused) audio.play().catch(() => {});
-      else audio.pause();
-    }
-
-    function nextTrack() {
-      if (!queue.length) return;
-      currentIndex = shuffleOn && queue.length > 1
-        ? (currentIndex + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length
-        : (currentIndex + 1) % queue.length;
-      playTrack(queue[currentIndex]);
-    }
-    function prevTrack() {
-      if (!queue.length) return;
-      currentIndex = (currentIndex - 1 + queue.length) % queue.length;
-      playTrack(queue[currentIndex]);
+      if (widgetReady && widget) widget.toggle();
     }
 
     document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
     document.getElementById('fullPlayBtn').addEventListener('click', togglePlay);
     document.getElementById('nextBtn').addEventListener('click', nextTrack);
     document.getElementById('prevBtn').addEventListener('click', prevTrack);
+
     document.getElementById('miniLikeBtn').addEventListener('click', (e) => {
       e.stopPropagation();
-      if (queue[currentIndex]) toggleLike(queue[currentIndex].id);
+      if (queue[currentIndex]) toggleLike(encodeURIComponent(queue[currentIndex].url));
     });
     document.getElementById('fullLikeBtn').addEventListener('click', () => {
-      if (queue[currentIndex]) toggleLike(queue[currentIndex].id);
+      if (queue[currentIndex]) toggleLike(encodeURIComponent(queue[currentIndex].url));
     });
 
     document.getElementById('miniPlayer').addEventListener('click', () => {
@@ -576,45 +611,18 @@
     });
 
     waveformEl.addEventListener('click', (e) => {
-      if (!audio.duration) return;
+      if (!widgetReady || !widget || !durationMs) return;
       const rect = waveformEl.getBoundingClientRect();
-      audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
-    });
-
-    audio.addEventListener('play', syncPlayerUI);
-    audio.addEventListener('pause', syncPlayerUI);
-    audio.addEventListener('timeupdate', () => {
-      document.getElementById('timeCurrent').textContent = fmtTime(audio.currentTime);
-      document.getElementById('timeTotal').textContent = fmtTime(audio.duration);
-      if (audio.duration > 0) {
-        progressPct = (audio.currentTime / audio.duration) * 100;
-        renderWaveform();
-      }
-    });
-    audio.addEventListener('ended', () => {
-      if (repeatOn) { audio.currentTime = 0; audio.play().catch(() => {}); }
-      else nextTrack();
-    });
-
-    document.getElementById('openSettingsBtn').addEventListener('click', () => {
-      document.getElementById('providerSelect').value = apiCfg.provider || 'audius';
-      document.getElementById('apiKeyInput').value = apiCfg.key || '';
-      document.getElementById('settingsModal').classList.remove('hidden');
-    });
-    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
-      document.getElementById('settingsModal').classList.add('hidden');
-    });
-    document.getElementById('saveKeyBtn').addEventListener('click', () => {
-      apiCfg = {
-        provider: document.getElementById('providerSelect').value,
-        key: document.getElementById('apiKeyInput').value.trim()
-      };
-      localStorage.setItem(KEY_STORE, JSON.stringify(apiCfg));
-      document.getElementById('settingsModal').classList.add('hidden');
+      const pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+      widget.seekTo(pct * durationMs);
     });
 
     renderWaveform();
-    loadNovidades();
+    renderHome();
+    renderSearchList();
+    renderNovidadesList();
+    syncUI();
+    initWidget();
   </script>
 </body>
 </html>
