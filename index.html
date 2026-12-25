@@ -2,21 +2,25 @@
 <html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CS Player — Tocando agora</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CS Player</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
       --bg-void: #070709;
+      --bg-card: #13151b;
       --silver: #e5e8ee;
+      --silver-muted: #949ba8;
       --neon-pink: #ff2a85;
-      --neon-pink-glow: rgba(255, 42, 133, 0.42);
+      --neon-pink-glow: rgba(255, 42, 133, 0.4);
     }
 
-    body {
+    html, body {
+      height: 100dvh;
+      overflow: hidden;
       background:
-        radial-gradient(circle at 50% 18%, rgba(255, 42, 133, 0.14), transparent 46%),
-        radial-gradient(circle at 80% 85%, rgba(229, 232, 238, 0.06), transparent 45%),
+        radial-gradient(circle at 80% 0%, rgba(255, 42, 133, 0.14), transparent 40%),
+        radial-gradient(circle at 10% 30%, rgba(229, 232, 238, 0.06), transparent 42%),
         var(--bg-void);
       color: var(--silver);
     }
@@ -24,207 +28,223 @@
     .silver-disc {
       background: linear-gradient(145deg, #f5f7fa 0%, #c6cdd8 55%, #eef1f6 100%);
       color: #070709;
-      box-shadow: 0 0 28px rgba(229, 232, 238, 0.18);
+      box-shadow: 0 0 22px rgba(229, 232, 238, 0.2);
     }
 
     .neon-glow {
-      box-shadow: 0 0 24px var(--neon-pink-glow);
+      box-shadow: 0 0 20px var(--neon-pink-glow);
     }
 
     .wave-bar {
       width: 3px;
       border-radius: 999px;
-      transition: background-color 120ms ease, height 180ms ease;
+      transition: background-color 120ms ease;
     }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
-<body class="min-h-screen flex flex-col justify-between select-none selection:bg-[#ff2a85]/30 selection:text-white">
+<body class="w-full max-w-md mx-auto flex flex-col justify-between select-none relative">
 
-  <!-- Topo minimalista -->
-  <header class="w-full max-w-md mx-auto px-5 pt-5 pb-2 flex items-center justify-between">
-    <button
-      id="drawerToggleTop"
-      class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:text-white hover:bg-white/10 transition"
-      title="Abrir biblioteca e pesquisa"
-      aria-label="Abrir biblioteca"
-    >
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-      </svg>
-    </button>
+  <!-- Conteúdo principal (sem scroll vertical na tela inicial) -->
+  <div class="flex-1 min-h-0 flex flex-col px-4 pt-3 pb-2 overflow-hidden">
 
-    <div class="text-center">
-      <div class="text-[13px] font-semibold tracking-wide text-[#f3f5f8]">Tocando agora</div>
-      <div id="engineStatus" class="text-[10px] text-[#ff4796]/90">Audius Free • Sem redirecionar</div>
-    </div>
-
-    <button
-      id="openKeyModalBtn"
-      class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:text-white hover:bg-white/10 transition tracking-widest text-sm"
-      title="Chave de API local"
-      aria-label="Chave de API"
-    >
-      •••
-    </button>
-  </header>
-
-  <!-- Palco principal -->
-  <main class="w-full max-w-md mx-auto px-6 py-3 flex-1 flex flex-col justify-center gap-6">
-    <div class="relative aspect-square w-full max-w-[340px] mx-auto rounded-3xl overflow-hidden border border-white/15 bg-[#111319] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)]">
-      <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,42,133,0.28),transparent_60%),linear-gradient(160deg,#171a22_0%,#090a0e_100%)]"></div>
-      <img id="coverImg" src="" alt="" class="relative z-10 w-full h-full object-cover hidden" />
-      <div id="coverFallback" class="relative z-10 w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-        <div class="w-16 h-16 rounded-2xl silver-disc flex items-center justify-center text-2xl font-black">♪</div>
-        <span class="text-xs uppercase tracking-[0.22em] text-[#949ba8]">CS Player</span>
+    <!-- Topo minimalista -->
+    <header class="flex items-center justify-between mb-2 shrink-0">
+      <div class="flex items-center gap-2">
+        <span class="w-2 h-2 rounded-full bg-[#ff2a85] shadow-[0_0_8px_#ff2a85]"></span>
+        <span id="greetingText" class="text-xl font-bold tracking-tight text-[#f3f5f8]">Boa tarde</span>
       </div>
-    </div>
+      <div class="flex items-center gap-1 text-[#c6cdd8]">
+        <button data-nav="novidades" class="nav-btn p-2 rounded-full hover:bg-white/10 transition" title="Novidades">
+          <svg class="w-4.5 h-4.5 w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+        <button id="openSettingsBtn" class="p-2 rounded-full hover:bg-white/10 transition" title="Chave API">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+          </svg>
+        </button>
+      </div>
+    </header>
 
-    <div class="flex items-start justify-between gap-4">
-      <div class="min-w-0">
-        <h1 id="trackTitle" class="text-2xl font-bold tracking-tight text-[#f3f5f8] truncate">Pesquise ou dê play</h1>
-        <p id="trackArtist" class="text-sm text-[#949ba8] truncate mt-0.5">CS Player</p>
+    <!-- ABA: INÍCIO (cabe tudo na tela sem arrastar para baixo) -->
+    <section id="viewHome" class="flex-1 min-h-0 flex flex-col justify-between gap-2.5 overflow-hidden">
+      <!-- Grade rápida 2x2 -->
+      <div id="quickGrid" class="grid grid-cols-2 gap-2 shrink-0"></div>
+
+      <!-- Card destaque "Em alta agora" -->
+      <div id="featuredCard" class="relative rounded-2xl overflow-hidden border border-white/15 bg-[#12141b] h-[148px] shrink-0 flex items-center p-3 gap-3 cursor-pointer">
+        <img id="featuredBg" src="" alt="" class="absolute inset-0 w-full h-full object-cover opacity-30 blur-[2px] scale-105" />
+        <div class="absolute inset-0 bg-gradient-to-r from-[#070709]/95 via-[#070709]/70 to-[#ff2a85]/15"></div>
+
+        <img id="featuredThumb" src="" alt="" class="relative z-10 w-24 h-24 rounded-xl object-cover border border-white/15 bg-[#090a0d] shrink-0" />
+        <div class="relative z-10 min-w-0 flex-1 space-y-1">
+          <span class="text-[10px] uppercase tracking-widest font-semibold text-[#ff4796]">Em alta agora</span>
+          <h2 id="featuredTitle" class="text-base font-bold text-[#f3f5f8] leading-tight line-clamp-2">Carregando...</h2>
+          <p id="featuredArtist" class="text-[11px] text-[#c6cdd8] truncate">Audius Cloud</p>
+        </div>
+        <button id="featuredPlayBtn" class="relative z-10 w-10 h-10 rounded-full silver-disc flex items-center justify-center shrink-0 hover:scale-105 transition">
+          <svg class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </button>
       </div>
 
-      <button
-        id="likeBtn"
-        class="mt-1 w-11 h-11 rounded-full border border-white/15 flex items-center justify-center text-xl text-[#e5e8ee] hover:border-[#ff2a85] transition shrink-0"
-        title="Curtir (salvo localmente)"
-        aria-label="Curtir"
-      >♡</button>
-    </div>
-
-    <div class="space-y-2">
-      <div id="waveformEl" class="h-12 w-full flex items-center justify-between gap-[2px] cursor-pointer touch-none"></div>
-      <div class="flex items-center justify-between text-[11px] text-[#949ba8] tabular-nums">
-        <span id="timeCurrent">0:00</span>
-        <span id="timeTotal">0:00</span>
+      <!-- Faixa horizontal "Novidades / Em alta" -->
+      <div class="shrink-0 space-y-1.5">
+        <div class="flex items-center justify-between">
+          <h3 class="text-sm font-bold text-[#f3f5f8]">Novidades para ouvir</h3>
+          <button data-nav="novidades" class="nav-btn text-[11px] text-[#ff4796] hover:underline">Ver tudo</button>
+        </div>
+        <div id="homeNewsRow" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
       </div>
+    </section>
+
+    <!-- ABA: BUSCAR -->
+    <section id="viewSearch" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+      <form id="searchForm" class="flex gap-2 shrink-0">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="Buscar música ou artista..."
+          class="flex-1 bg-[#111319] border border-white/15 rounded-xl px-3.5 py-2 text-xs text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
+        />
+        <button type="submit" class="px-4 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white shrink-0">
+          Buscar
+        </button>
+      </form>
+      <div id="searchStatus" class="text-[11px] text-[#949ba8] shrink-0">Pesquisa interna sem redirecionar.</div>
+      <div id="searchList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
+    </section>
+
+    <!-- ABA: NOVIDADES (Trending automático da nuvem) -->
+    <section id="viewNovidades" class="hidden flex-1 min-h-0 flex flex-col gap-2 overflow-hidden">
+      <div class="flex items-center justify-between shrink-0">
+        <div>
+          <h2 class="text-sm font-bold text-[#f3f5f8]">Novidades da Nuvem</h2>
+          <p class="text-[10px] text-[#949ba8]">Atualizado automaticamente (Audius Trending)</p>
+        </div>
+        <button id="refreshNewsBtn" class="text-[11px] px-3 py-1 rounded-full border border-white/15 text-[#e5e8ee] hover:border-[#ff2a85]">
+          Atualizar
+        </button>
+      </div>
+      <div id="newsList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
+    </section>
+
+    <!-- ABA: BIBLIOTECA (Fila & Curtidas) -->
+    <section id="viewLibrary" class="hidden flex-1 min-h-0 flex flex-col gap-2.5 overflow-hidden">
+      <div class="flex gap-2 shrink-0 text-xs">
+        <button id="libTabLikes" class="px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold">
+          Curtidas (<span id="likesCount">0</span>)
+        </button>
+        <button id="libTabQueue" class="px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]">
+          Fila (<span id="queueCount">0</span>)
+        </button>
+      </div>
+      <div id="libraryList" class="flex-1 min-h-0 overflow-y-auto no-scrollbar space-y-2 pb-1"></div>
+    </section>
+  </div>
+
+  <!-- Mini-player flutuante -->
+  <div id="miniPlayer" class="mx-3 mb-2 rounded-2xl bg-[#14161e]/95 border border-white/15 backdrop-blur-md px-3 py-2 flex items-center gap-3 shrink-0 cursor-pointer">
+    <img id="miniCover" src="" alt="" class="w-10 h-10 rounded-lg object-cover bg-[#090a0d] shrink-0" />
+    <div class="min-w-0 flex-1">
+      <div id="miniTitle" class="text-xs font-semibold text-[#f3f5f8] truncate">Nenhuma faixa</div>
+      <div id="miniArtist" class="text-[10px] text-[#949ba8] truncate">Toque para escolher</div>
     </div>
-
-    <div class="flex items-center justify-between px-1">
-      <button id="shuffleBtn" class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition" title="Aleatório">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
-        </svg>
-      </button>
-
-      <button id="prevBtn" class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition" title="Anterior">
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" /></svg>
-      </button>
-
-      <button id="playPauseBtn" class="w-16 h-16 rounded-full silver-disc flex items-center justify-center hover:scale-105 active:scale-95 transition neon-glow" title="Play / Pause">
-        <svg id="playIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
-        <svg id="pauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
-      </button>
-
-      <button id="nextBtn" class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition" title="Próxima">
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" /></svg>
-      </button>
-
-      <button id="repeatBtn" class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition" title="Repetir">
-        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" />
-        </svg>
-      </button>
-    </div>
-  </main>
-
-  <!-- Barra inferior minimalista -->
-  <nav class="w-full max-w-md mx-auto px-8 pb-6 pt-2 flex items-center justify-between text-[#949ba8]">
-    <button data-open-tab="key" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Chave API local">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z" />
-      </svg>
+    <button id="miniLikeBtn" class="p-1.5 text-base text-[#e5e8ee] hover:text-[#ff2a85]" title="Curtir">♡</button>
+    <button id="miniPlayBtn" class="w-9 h-9 rounded-full silver-disc flex items-center justify-center shrink-0" title="Play/Pause">
+      <svg id="miniPlayIcon" class="w-4 h-4 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+      <svg id="miniPauseIcon" class="w-4 h-4 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
     </button>
+  </div>
 
-    <button data-open-tab="likes" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Curtidas">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
-      </svg>
+  <!-- Barra de navegação inferior fixa -->
+  <nav class="shrink-0 border-t border-white/10 bg-[#070709]/95 backdrop-blur-md px-4 py-2 grid grid-cols-4 text-[10px]">
+    <button data-nav="home" class="nav-btn flex flex-col items-center gap-1 text-[#ff2a85]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5.5v-6.5h-5V21H4a1 1 0 01-1-1v-9.5z"/></svg>
+      <span>Início</span>
     </button>
-
-    <button data-open-tab="search" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Pesquisar interno">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
-      </svg>
+    <button data-nav="search" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+      <span>Buscar</span>
     </button>
-
-    <button data-open-tab="queue" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Fila">
-      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
-      </svg>
+    <button data-nav="novidades" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l1.9 5.8H20l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1L12 3z"/></svg>
+      <span>Novidades</span>
+    </button>
+    <button data-nav="library" class="nav-btn flex flex-col items-center gap-1 text-[#949ba8]">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+      <span>Biblioteca</span>
     </button>
   </nav>
 
-  <!-- Gaveta -->
-  <div id="libraryDrawer" class="fixed inset-0 z-50 hidden">
-    <div id="drawerBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
+  <!-- Modal Player Full (Now Playing com waveform) -->
+  <div id="fullPlayerModal" class="fixed inset-0 z-50 hidden bg-[#070709] flex flex-col justify-between p-5 max-w-md mx-auto">
+    <header class="flex items-center justify-between">
+      <button id="closeFullPlayer" class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:bg-white/10">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+      </button>
+      <span class="text-xs font-semibold tracking-wide text-[#f3f5f8]">Tocando agora</span>
+      <span class="w-9"></span>
+    </header>
 
-    <div class="relative z-10 mt-auto max-w-md mx-auto h-[85vh] rounded-t-3xl bg-[#0d0e13] border-t border-white/15 flex flex-col overflow-hidden">
-      <div class="px-5 pt-4 pb-3 border-b border-white/10 space-y-3">
-        <div class="flex items-center justify-between">
-          <div class="flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-[#ff2a85]"></span>
-            <span class="text-sm font-semibold text-[#f3f5f8]">Pesquisa Interna & Fila</span>
-          </div>
-          <button id="closeDrawerBtn" class="text-xs px-3 py-1 rounded-full bg-white/10 text-[#e5e8ee] hover:bg-white/20">Fechar</button>
+    <div class="space-y-5 flex-1 flex flex-col justify-center">
+      <img id="fullCover" src="" alt="" class="aspect-square w-full max-w-[300px] mx-auto rounded-3xl object-cover border border-white/15 bg-[#12141b]" />
+
+      <div class="flex items-start justify-between gap-3">
+        <div class="min-w-0">
+          <h2 id="fullTitle" class="text-xl font-bold text-[#f3f5f8] truncate">—</h2>
+          <p id="fullArtist" class="text-sm text-[#949ba8] truncate">—</p>
         </div>
+        <button id="fullLikeBtn" class="w-10 h-10 rounded-full border border-white/15 flex items-center justify-center text-lg shrink-0">♡</button>
+      </div>
 
-        <div class="flex gap-1.5 text-xs overflow-x-auto no-scrollbar">
-          <button data-tab="search" class="tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold shrink-0">Pesquisar</button>
-          <button data-tab="queue" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Fila (<span id="queueCount">0</span>)</button>
-          <button data-tab="likes" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Curtidas (<span id="likesCount">0</span>)</button>
-          <button data-tab="key" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Chave API</button>
-        </div>
-
-        <form id="searchForm" class="flex gap-2">
-          <input
-            id="queryInput"
-            type="text"
-            placeholder="Digite música, artista ou estilo (ex: lofi, synthwave)..."
-            class="flex-1 bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-xs text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
-          />
-          <button type="submit" class="px-4 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white shrink-0">
-            Buscar
-          </button>
-        </form>
-        <div id="drawerFeedback" class="text-[11px] text-[#949ba8] truncate">
-          Busca direta na Audius API (sem redirecionar).
+      <div class="space-y-1.5">
+        <div id="waveformEl" class="h-11 w-full flex items-center justify-between gap-[2px] cursor-pointer"></div>
+        <div class="flex justify-between text-[11px] text-[#949ba8] tabular-nums">
+          <span id="timeCurrent">0:00</span>
+          <span id="timeTotal">0:00</span>
         </div>
       </div>
 
-      <!-- Painel Chave API local -->
-      <div id="keyPanel" class="hidden p-5 space-y-3 text-xs">
-        <p class="text-[#c6cdd8] leading-relaxed">
-          Salva apenas no <strong class="text-white">localStorage</strong> deste aparelho (não vai para o GitHub).
-          Útil para <strong class="text-white">Jamendo client_id</strong> (streaming) ou <strong class="text-white">YouTube Data API v3</strong> (metadados).
-        </p>
-        <label class="block space-y-1">
-          <span class="text-[#949ba8]">Provedor de busca</span>
-          <select id="providerSelect" class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8]">
-            <option value="audius">Audius (sem chave — toca completo)</option>
-            <option value="jamendo">Jamendo (usa client_id — toca completo)</option>
-          </select>
-        </label>
-        <label class="block space-y-1">
-          <span class="text-[#949ba8]">Chave / client_id</span>
-          <input
-            id="apiKeyInput"
-            type="password"
-            placeholder="Cole sua chave pública de leitura..."
-            class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
-          />
-        </label>
-        <div class="flex gap-2">
-          <button id="saveKeyBtn" class="px-4 py-2 rounded-xl bg-[#ff2a85] text-white font-semibold">Salvar local</button>
-          <button id="clearKeyBtn" class="px-4 py-2 rounded-xl border border-white/15 text-[#c6cdd8]">Limpar</button>
-        </div>
+      <div class="flex items-center justify-between px-2">
+        <button id="shuffleBtn" class="p-2 text-[#949ba8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+        </button>
+        <button id="prevBtn" class="p-2 text-[#f3f5f8]">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+        </button>
+        <button id="fullPlayBtn" class="w-16 h-16 rounded-full silver-disc flex items-center justify-center neon-glow">
+          <svg id="fullPlayIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+          <svg id="fullPauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+        </button>
+        <button id="nextBtn" class="p-2 text-[#f3f5f8]">
+          <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z"/></svg>
+        </button>
+        <button id="repeatBtn" class="p-2 text-[#949ba8] hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3"/></svg>
+        </button>
       </div>
+    </div>
+    <div class="h-2"></div>
+  </div>
 
-      <div id="drawerList" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2"></div>
+  <!-- Modal Chave API local -->
+  <div id="settingsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-5">
+    <div class="w-full max-w-sm rounded-2xl bg-[#111319] border border-white/15 p-4 space-y-3 text-xs">
+      <div class="flex items-center justify-between">
+        <span class="font-bold text-sm text-[#f3f5f8]">Fonte / Chave API</span>
+        <button id="closeSettingsBtn" class="text-[#949ba8] hover:text-white">✕</button>
+      </div>
+      <p class="text-[#949ba8]">Salva apenas no seu navegador (não vai para o GitHub).</p>
+      <select id="providerSelect" class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8]">
+        <option value="audius">Audius (grátis, sem chave)</option>
+        <option value="jamendo">Jamendo (client_id)</option>
+      </select>
+      <input id="apiKeyInput" type="password" placeholder="Cole sua chave pública..." class="w-full bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-[#f3f5f8]" />
+      <button id="saveKeyBtn" class="w-full py-2 rounded-xl bg-[#ff2a85] text-white font-semibold">Salvar</button>
     </div>
   </div>
 
@@ -233,55 +253,39 @@
   <script>
     const AUDIUS_BASE = 'https://api.audius.co/v1';
     const APP_NAME = 'CSPlayer';
-    const QUEUE_KEY = 'cs_player_queue_v1';
-    const LIKES_KEY = 'cs_player_likes_v1';
+    const QUEUE_KEY = 'cs_player_home_queue_v1';
+    const LIKES_KEY = 'cs_player_home_likes_v1';
     const KEY_STORE = 'cs_player_api_cfg_v1';
 
     let queue = JSON.parse(localStorage.getItem(QUEUE_KEY) || '[]');
     let likedIds = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
     let apiCfg = JSON.parse(localStorage.getItem(KEY_STORE) || '{"provider":"audius","key":""}');
+    let trendingTracks = [];
     let searchResults = [];
     let currentIndex = 0;
-    let activeTab = 'search';
+    let activeLibTab = 'likes';
     let shuffleOn = false;
     let repeatOn = false;
     let progressPct = 0;
 
     const audio = document.getElementById('audioEl');
-    const coverImg = document.getElementById('coverImg');
-    const coverFallback = document.getElementById('coverFallback');
-    const trackTitle = document.getElementById('trackTitle');
-    const trackArtist = document.getElementById('trackArtist');
-    const likeBtn = document.getElementById('likeBtn');
     const waveformEl = document.getElementById('waveformEl');
-    const timeCurrent = document.getElementById('timeCurrent');
-    const timeTotal = document.getElementById('timeTotal');
-    const playIcon = document.getElementById('playIcon');
-    const pauseIcon = document.getElementById('pauseIcon');
-    const shuffleBtn = document.getElementById('shuffleBtn');
-    const repeatBtn = document.getElementById('repeatBtn');
-    const engineStatus = document.getElementById('engineStatus');
-    const libraryDrawer = document.getElementById('libraryDrawer');
-    const drawerList = document.getElementById('drawerList');
-    const keyPanel = document.getElementById('keyPanel');
-    const drawerFeedback = document.getElementById('drawerFeedback');
-    const queryInput = document.getElementById('queryInput');
-    const queueCount = document.getElementById('queueCount');
-    const likesCount = document.getElementById('likesCount');
-    const providerSelect = document.getElementById('providerSelect');
-    const apiKeyInput = document.getElementById('apiKeyInput');
 
-    const BAR_COUNT = 64;
+    // Saudação automática
+    const hr = new Date().getHours();
+    document.getElementById('greetingText').textContent =
+      hr < 12 ? 'Bom dia' : hr < 18 ? 'Boa tarde' : 'Boa noite';
+
+    const BAR_COUNT = 56;
     const barHeights = Array.from({ length: BAR_COUNT }, (_, i) => {
-      const wave = Math.sin(i * 0.35) * 0.35 + Math.cos(i * 0.85) * 0.25 + 0.55;
-      return Math.max(20, Math.min(100, Math.round(wave * 75)));
+      const w = Math.sin(i * 0.35) * 0.35 + Math.cos(i * 0.85) * 0.25 + 0.55;
+      return Math.max(20, Math.min(100, Math.round(w * 75)));
     });
 
     function renderWaveform() {
       waveformEl.innerHTML = barHeights.map((h, i) => {
         const pct = (i / (BAR_COUNT - 1)) * 100;
-        const active = pct <= progressPct;
-        return `<span class="wave-bar ${active ? 'bg-[#ff2a85]' : 'bg-white/25'}" style="height:${h}%"></span>`;
+        return `<span class="wave-bar ${pct <= progressPct ? 'bg-[#ff2a85]' : 'bg-white/25'}" style="height:${h}%"></span>`;
       }).join('');
     }
 
@@ -293,287 +297,324 @@
 
     function fmtTime(sec) {
       if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
-      return `${m}:${String(s).padStart(2, '0')}`;
+      return `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
     }
+
+    function isLiked(id) { return likedIds.includes(id); }
 
     function saveState() {
       localStorage.setItem(QUEUE_KEY, JSON.stringify(queue));
       localStorage.setItem(LIKES_KEY, JSON.stringify(likedIds));
     }
 
-    function isLiked(id) {
-      return likedIds.includes(id);
+    function mapAudius(t) {
+      return {
+        id: `aud_${t.id}`,
+        title: t.title || 'Sem título',
+        artist: t.user?.name || 'Audius',
+        cover: t.artwork?.['480x480'] || t.artwork?.['150x150'] || '',
+        streamUrl: `${AUDIUS_BASE}/tracks/${t.id}/stream?app_name=${APP_NAME}`
+      };
     }
 
-    function updateMediaSession(track) {
-      if (!('mediaSession' in navigator) || !track) return;
-      navigator.mediaSession.metadata = new MediaMetadata({
-        title: track.title,
-        artist: track.artist || 'CS Player',
-        artwork: track.cover ? [{ src: track.cover, sizes: '512x512', type: 'image/jpeg' }] : []
-      });
-      navigator.mediaSession.setActionHandler('play', () => audio.play());
-      navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-      navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
-      navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
-    }
-
-    function syncStage() {
-      const track = queue[currentIndex];
-      if (!track) return;
-      trackTitle.textContent = track.title;
-      trackArtist.textContent = track.artist || 'CS Player';
-
-      if (track.cover) {
-        coverImg.src = track.cover;
-        coverImg.classList.remove('hidden');
-        coverFallback.classList.add('hidden');
-      } else {
-        coverImg.classList.add('hidden');
-        coverFallback.classList.remove('hidden');
-      }
-
-      const liked = isLiked(track.id);
-      likeBtn.textContent = liked ? '♥' : '♡';
-      likeBtn.className = liked
-        ? 'mt-1 w-11 h-11 rounded-full border border-[#ff2a85] bg-[#ff2a85]/20 flex items-center justify-center text-xl text-[#ff4796] transition shrink-0'
-        : 'mt-1 w-11 h-11 rounded-full border border-white/15 flex items-center justify-center text-xl text-[#e5e8ee] hover:border-[#ff2a85] transition shrink-0';
-    }
-
-    function playTrackObj(track, addToQueue = true) {
-      if (!track?.streamUrl) return;
-      if (addToQueue) {
-        const exists = queue.findIndex((t) => t.id === track.id);
-        if (exists === -1) {
-          queue.unshift(track);
-          currentIndex = 0;
-        } else {
-          currentIndex = exists;
+    async function loadNovidades() {
+      try {
+        const res = await fetch(`${AUDIUS_BASE}/tracks/trending?limit=16&app_name=${APP_NAME}`);
+        const json = await res.json();
+        trendingTracks = (json.data || []).map(mapAudius);
+        if (!queue.length && trendingTracks.length) {
+          queue = trendingTracks.slice(0, 6);
+          saveState();
         }
-        saveState();
+        renderHome();
+        renderNovidadesList();
+        syncPlayerUI();
+      } catch {
+        document.getElementById('featuredTitle').textContent = 'Sem conexão';
       }
-      audio.src = track.streamUrl;
-      audio.play().catch(() => {});
-      syncStage();
-      updateMediaSession(track);
-      renderDrawer();
-    }
-
-    function nextTrack() {
-      if (!queue.length) return;
-      if (shuffleOn && queue.length > 1) {
-        let idx = Math.floor(Math.random() * queue.length);
-        if (idx === currentIndex) idx = (currentIndex + 1) % queue.length;
-        currentIndex = idx;
-      } else {
-        currentIndex = (currentIndex + 1) % queue.length;
-      }
-      playTrackObj(queue[currentIndex], false);
-    }
-
-    function prevTrack() {
-      if (!queue.length) return;
-      currentIndex = (currentIndex - 1 + queue.length) % queue.length;
-      playTrackObj(queue[currentIndex], false);
     }
 
     async function searchCatalog(term) {
       const q = term.trim();
-      drawerFeedback.textContent = 'Buscando sem redirecionar...';
-
+      const status = document.getElementById('searchStatus');
+      status.textContent = 'Buscando...';
       try {
         if (apiCfg.provider === 'jamendo' && apiCfg.key) {
-          const url = `https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(apiCfg.key)}&format=json&limit=12&audioformat=mp32&search=${encodeURIComponent(q)}`;
+          const url = `https://api.jamendo.com/v3.0/tracks/?client_id=${encodeURIComponent(apiCfg.key)}&format=json&limit=15&audioformat=mp32&search=${encodeURIComponent(q)}`;
           const res = await fetch(url);
-          const data = await res.json();
-          searchResults = (data.results || []).map((t) => ({
-            id: `jam_${t.id}`,
-            title: t.name,
-            artist: t.artist_name,
-            cover: t.image || '',
-            streamUrl: t.audio
+          const json = await res.json();
+          searchResults = (json.results || []).map((t) => ({
+            id: `jam_${t.id}`, title: t.name, artist: t.artist_name, cover: t.image || '', streamUrl: t.audio
           }));
-          engineStatus.textContent = 'Jamendo Key • Interno';
         } else {
-          const url = `${AUDIUS_BASE}/tracks/search?query=${encodeURIComponent(q || 'synthwave')}&app_name=${APP_NAME}`;
+          const url = `${AUDIUS_BASE}/tracks/search?query=${encodeURIComponent(q || 'lofi')}&app_name=${APP_NAME}`;
           const res = await fetch(url);
-          const data = await res.json();
-          searchResults = (data.data || []).slice(0, 14).map((t) => ({
-            id: `aud_${t.id}`,
-            title: t.title,
-            artist: t.user?.name || 'Audius',
-            cover: t.artwork?.['480x480'] || t.artwork?.['150x150'] || '',
-            streamUrl: `${AUDIUS_BASE}/tracks/${t.id}/stream?app_name=${APP_NAME}`
-          }));
-          engineStatus.textContent = 'Audius Free • Interno';
+          const json = await res.json();
+          searchResults = (json.data || []).slice(0, 15).map(mapAudius);
         }
-
-        drawerFeedback.textContent = `${searchResults.length} resultado(s) encontrados.`;
-        renderDrawer();
+        status.textContent = `${searchResults.length} resultado(s)`;
+        renderSearchList();
       } catch {
-        drawerFeedback.textContent = 'Falha na API. Verifique conexão ou chave local.';
+        status.textContent = 'Erro ao buscar.';
       }
     }
 
-    function renderDrawer() {
-      queueCount.textContent = String(queue.length);
-      likesCount.textContent = String(likedIds.length);
-      keyPanel.classList.toggle('hidden', activeTab !== 'key');
-      drawerList.classList.toggle('hidden', activeTab === 'key');
-
-      let items = [];
-      if (activeTab === 'search') items = searchResults;
-      else if (activeTab === 'queue') items = queue;
-      else if (activeTab === 'likes') items = queue.filter((t) => isLiked(t.id));
-
-      if (activeTab === 'key') return;
-      if (!items.length) {
-        drawerList.innerHTML = '<p class="text-xs text-[#949ba8] py-6 text-center">Nenhum item aqui.</p>';
-        return;
+    function playTrack(track) {
+      if (!track?.streamUrl) return;
+      const idx = queue.findIndex((t) => t.id === track.id);
+      if (idx === -1) {
+        queue.unshift(track);
+        currentIndex = 0;
+      } else {
+        currentIndex = idx;
       }
-
-      drawerList.innerHTML = items.map((track) => {
-        const liked = isLiked(track.id);
-        const enc = encodeURIComponent(JSON.stringify(track));
-        return `
-          <div class="flex items-center gap-3 p-2.5 rounded-2xl border border-white/10 bg-[#12141b]">
-            <img src="${escapeHtml(track.cover)}" alt="" class="w-11 h-11 rounded-xl object-cover bg-[#090a0d] shrink-0" />
-            <button onclick="selectResult('${enc}')" class="min-w-0 flex-1 text-left">
-              <div class="text-xs font-semibold text-[#f3f5f8] truncate">${escapeHtml(track.title)}</div>
-              <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist)}</div>
-            </button>
-            <button onclick="toggleLike('${encodeURIComponent(track.id)}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
-              ${liked ? '♥' : '♡'}
-            </button>
-          </div>
-        `;
-      }).join('');
+      saveState();
+      audio.src = track.streamUrl;
+      audio.play().catch(() => {});
+      syncPlayerUI();
+      if ('mediaSession' in navigator) {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: track.title,
+          artist: track.artist,
+          artwork: track.cover ? [{ src: track.cover, sizes: '512x512', type: 'image/jpeg' }] : []
+        });
+      }
     }
 
-    function selectResult(enc) {
-      const track = JSON.parse(decodeURIComponent(enc));
-      playTrackObj(track, true);
-      closeDrawer();
+    function playByEncoded(enc) {
+      playTrack(JSON.parse(decodeURIComponent(enc)));
     }
 
-    function toggleLike(encId) {
-      const id = decodeURIComponent(encId);
+    function toggleLike(id) {
+      if (!id) return;
       if (isLiked(id)) likedIds = likedIds.filter((x) => x !== id);
       else likedIds = [id, ...likedIds];
       saveState();
-      syncStage();
-      renderDrawer();
+      syncPlayerUI();
+      renderLibrary();
     }
 
-    function openDrawer(tab = 'search') {
-      activeTab = tab;
-      document.querySelectorAll('.tab-btn').forEach((b) => {
-        const active = b.dataset.tab === tab;
-        b.className = active
-          ? 'tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold shrink-0'
-          : 'tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0';
+    function syncPlayerUI() {
+      const t = queue[currentIndex];
+      const playing = !audio.paused && Boolean(audio.src);
+      document.getElementById('likesCount').textContent = String(likedIds.length);
+      document.getElementById('queueCount').textContent = String(queue.length);
+
+      document.getElementById('miniPlayIcon').classList.toggle('hidden', playing);
+      document.getElementById('miniPauseIcon').classList.toggle('hidden', !playing);
+      document.getElementById('fullPlayIcon').classList.toggle('hidden', playing);
+      document.getElementById('fullPauseIcon').classList.toggle('hidden', !playing);
+
+      if (!t) return;
+      document.getElementById('miniTitle').textContent = t.title;
+      document.getElementById('miniArtist').textContent = t.artist;
+      document.getElementById('miniCover').src = t.cover || '';
+      document.getElementById('fullTitle').textContent = t.title;
+      document.getElementById('fullArtist').textContent = t.artist;
+      document.getElementById('fullCover').src = t.cover || '';
+
+      const liked = isLiked(t.id);
+      document.getElementById('miniLikeBtn').textContent = liked ? '♥' : '♡';
+      document.getElementById('miniLikeBtn').classList.toggle('text-[#ff2a85]', liked);
+      document.getElementById('fullLikeBtn').textContent = liked ? '♥' : '♡';
+      document.getElementById('fullLikeBtn').classList.toggle('text-[#ff2a85]', liked);
+    }
+
+    function rowHtml(track) {
+      const enc = encodeURIComponent(JSON.stringify(track));
+      const liked = isLiked(track.id);
+      return `
+        <div class="flex items-center gap-3 p-2 rounded-xl bg-[#13151b] border border-white/10">
+          <img src="${escapeHtml(track.cover)}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
+          <button onclick="playByEncoded('${enc}')" class="min-w-0 flex-1 text-left">
+            <div class="text-xs font-semibold text-[#f3f5f8] truncate">${escapeHtml(track.title)}</div>
+            <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist)}</div>
+          </button>
+          <button onclick="toggleLike('${escapeHtml(track.id)}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
+            ${liked ? '♥' : '♡'}
+          </button>
+        </div>`;
+    }
+
+    function renderHome() {
+      const quickSource = [...queue.slice(0, 4)];
+      while (quickSource.length < 4 && trendingTracks[quickSource.length]) {
+        quickSource.push(trendingTracks[quickSource.length]);
+      }
+
+      document.getElementById('quickGrid').innerHTML = quickSource.slice(0, 4).map((t) => {
+        const enc = encodeURIComponent(JSON.stringify(t));
+        return `
+          <button onclick="playByEncoded('${enc}')" class="flex items-center gap-2.5 p-1.5 rounded-xl bg-[#15171e] border border-white/10 hover:border-[#ff2a85]/60 transition text-left overflow-hidden">
+            <img src="${escapeHtml(t.cover)}" alt="" class="w-11 h-11 rounded-lg object-cover bg-[#090a0d] shrink-0" />
+            <span class="text-[11px] font-semibold text-[#f3f5f8] line-clamp-2 leading-tight pr-1">${escapeHtml(t.title)}</span>
+          </button>`;
+      }).join('');
+
+      const feat = trendingTracks[0] || queue[0];
+      if (feat) {
+        document.getElementById('featuredTitle').textContent = feat.title;
+        document.getElementById('featuredArtist').textContent = feat.artist;
+        document.getElementById('featuredThumb').src = feat.cover || '';
+        document.getElementById('featuredBg').src = feat.cover || '';
+        document.getElementById('featuredCard').onclick = () => playTrack(feat);
+      }
+
+      document.getElementById('homeNewsRow').innerHTML = trendingTracks.slice(1, 9).map((t) => {
+        const enc = encodeURIComponent(JSON.stringify(t));
+        return `
+          <button onclick="playByEncoded('${enc}')" class="w-28 shrink-0 text-left space-y-1">
+            <div class="relative aspect-square rounded-xl overflow-hidden border border-white/10 bg-[#12141b]">
+              <img src="${escapeHtml(t.cover)}" alt="" class="w-full h-full object-cover" />
+              <span class="absolute top-1.5 left-1.5 px-1.5 py-0.5 rounded bg-[#ff2a85] text-[9px] font-bold text-white">NOVO</span>
+            </div>
+            <div class="text-[11px] font-medium text-[#f3f5f8] truncate">${escapeHtml(t.title)}</div>
+          </button>`;
+      }).join('');
+    }
+
+    function renderSearchList() {
+      document.getElementById('searchList').innerHTML = searchResults.length
+        ? searchResults.map(rowHtml).join('')
+        : '<p class="text-xs text-[#949ba8] text-center py-6">Nenhum resultado.</p>';
+    }
+
+    function renderNovidadesList() {
+      document.getElementById('newsList').innerHTML = trendingTracks.map(rowHtml).join('');
+    }
+
+    function renderLibrary() {
+      const items = activeLibTab === 'likes'
+        ? queue.filter((t) => isLiked(t.id))
+        : queue;
+      document.getElementById('libraryList').innerHTML = items.length
+        ? items.map(rowHtml).join('')
+        : '<p class="text-xs text-[#949ba8] text-center py-6">Lista vazia.</p>';
+    }
+
+    function switchView(name) {
+      ['Home', 'Search', 'Novidades', 'Library'].forEach((v) => {
+        document.getElementById(`view${v}`).classList.toggle('hidden', v.toLowerCase() !== name);
       });
-      renderDrawer();
-      libraryDrawer.classList.remove('hidden');
+      document.querySelectorAll('nav .nav-btn').forEach((b) => {
+        const active = b.dataset.nav === name;
+        b.className = `nav-btn flex flex-col items-center gap-1 ${active ? 'text-[#ff2a85]' : 'text-[#949ba8]'}`;
+      });
+      if (name === 'library') renderLibrary();
     }
 
-    function closeDrawer() {
-      libraryDrawer.classList.add('hidden');
-    }
-
-    document.getElementById('drawerToggleTop').addEventListener('click', () => openDrawer('search'));
-    document.getElementById('openKeyModalBtn').addEventListener('click', () => openDrawer('key'));
-    document.querySelectorAll('.drawer-trigger').forEach((b) => b.addEventListener('click', () => openDrawer(b.dataset.openTab)));
-    document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
-    document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
-    document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => openDrawer(b.dataset.tab)));
+    document.querySelectorAll('.nav-btn').forEach((b) => {
+      b.addEventListener('click', () => switchView(b.dataset.nav));
+    });
 
     document.getElementById('searchForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      activeTab = 'search';
-      openDrawer('search');
-      searchCatalog(queryInput.value);
+      searchCatalog(document.getElementById('searchInput').value);
     });
 
-    providerSelect.value = apiCfg.provider || 'audius';
-    apiKeyInput.value = apiCfg.key || '';
+    document.getElementById('refreshNewsBtn').addEventListener('click', loadNovidades);
 
-    document.getElementById('saveKeyBtn').addEventListener('click', () => {
-      apiCfg = { provider: providerSelect.value, key: apiKeyInput.value.trim() };
-      localStorage.setItem(KEY_STORE, JSON.stringify(apiCfg));
-      drawerFeedback.textContent = 'Configuração salva apenas neste navegador.';
-      openDrawer('search');
-      if (queryInput.value.trim()) searchCatalog(queryInput.value);
+    document.getElementById('libTabLikes').addEventListener('click', () => {
+      activeLibTab = 'likes';
+      document.getElementById('libTabLikes').className = 'px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold';
+      document.getElementById('libTabQueue').className = 'px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]';
+      renderLibrary();
+    });
+    document.getElementById('libTabQueue').addEventListener('click', () => {
+      activeLibTab = 'queue';
+      document.getElementById('libTabQueue').className = 'px-3.5 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold';
+      document.getElementById('libTabLikes').className = 'px-3.5 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]';
+      renderLibrary();
     });
 
-    document.getElementById('clearKeyBtn').addEventListener('click', () => {
-      apiCfg = { provider: 'audius', key: '' };
-      apiKeyInput.value = '';
-      localStorage.setItem(KEY_STORE, JSON.stringify(apiCfg));
-      drawerFeedback.textContent = 'Chave removida; voltou para Audius free.';
-    });
-
-    document.getElementById('playPauseBtn').addEventListener('click', () => {
-      if (!audio.src && queue[currentIndex]) playTrackObj(queue[currentIndex], false);
+    function togglePlay(e) {
+      if (e) e.stopPropagation();
+      if (!audio.src && queue[currentIndex]) playTrack(queue[currentIndex]);
       else if (audio.paused) audio.play().catch(() => {});
       else audio.pause();
-    });
+    }
 
+    function nextTrack() {
+      if (!queue.length) return;
+      currentIndex = shuffleOn && queue.length > 1
+        ? (currentIndex + 1 + Math.floor(Math.random() * (queue.length - 1))) % queue.length
+        : (currentIndex + 1) % queue.length;
+      playTrack(queue[currentIndex]);
+    }
+    function prevTrack() {
+      if (!queue.length) return;
+      currentIndex = (currentIndex - 1 + queue.length) % queue.length;
+      playTrack(queue[currentIndex]);
+    }
+
+    document.getElementById('miniPlayBtn').addEventListener('click', togglePlay);
+    document.getElementById('fullPlayBtn').addEventListener('click', togglePlay);
     document.getElementById('nextBtn').addEventListener('click', nextTrack);
     document.getElementById('prevBtn').addEventListener('click', prevTrack);
-
-    likeBtn.addEventListener('click', () => {
-      if (queue[currentIndex]) toggleLike(encodeURIComponent(queue[currentIndex].id));
+    document.getElementById('miniLikeBtn').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (queue[currentIndex]) toggleLike(queue[currentIndex].id);
+    });
+    document.getElementById('fullLikeBtn').addEventListener('click', () => {
+      if (queue[currentIndex]) toggleLike(queue[currentIndex].id);
     });
 
-    shuffleBtn.addEventListener('click', () => {
+    document.getElementById('miniPlayer').addEventListener('click', () => {
+      document.getElementById('fullPlayerModal').classList.remove('hidden');
+    });
+    document.getElementById('closeFullPlayer').addEventListener('click', () => {
+      document.getElementById('fullPlayerModal').classList.add('hidden');
+    });
+
+    document.getElementById('shuffleBtn').addEventListener('click', (e) => {
       shuffleOn = !shuffleOn;
-      shuffleBtn.classList.toggle('text-[#ff4796]', shuffleOn);
+      e.currentTarget.classList.toggle('text-[#ff4796]', shuffleOn);
     });
-
-    repeatBtn.addEventListener('click', () => {
+    document.getElementById('repeatBtn').addEventListener('click', (e) => {
       repeatOn = !repeatOn;
-      repeatBtn.classList.toggle('text-[#ff4796]', repeatOn);
+      e.currentTarget.classList.toggle('text-[#ff4796]', repeatOn);
     });
 
     waveformEl.addEventListener('click', (e) => {
       if (!audio.duration) return;
       const rect = waveformEl.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-      audio.currentTime = (pct / 100) * audio.duration;
+      audio.currentTime = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * audio.duration;
     });
 
-    audio.addEventListener('play', () => {
-      playIcon.classList.add('hidden');
-      pauseIcon.classList.remove('hidden');
-    });
-    audio.addEventListener('pause', () => {
-      playIcon.classList.remove('hidden');
-      pauseIcon.classList.add('hidden');
-    });
+    audio.addEventListener('play', syncPlayerUI);
+    audio.addEventListener('pause', syncPlayerUI);
     audio.addEventListener('timeupdate', () => {
-      timeCurrent.textContent = fmtTime(audio.currentTime);
-      timeTotal.textContent = fmtTime(audio.duration);
+      document.getElementById('timeCurrent').textContent = fmtTime(audio.currentTime);
+      document.getElementById('timeTotal').textContent = fmtTime(audio.duration);
       if (audio.duration > 0) {
         progressPct = (audio.currentTime / audio.duration) * 100;
         renderWaveform();
       }
     });
     audio.addEventListener('ended', () => {
-      if (repeatOn) {
-        audio.currentTime = 0;
-        audio.play().catch(() => {});
-      } else {
-        nextTrack();
-      }
+      if (repeatOn) { audio.currentTime = 0; audio.play().catch(() => {}); }
+      else nextTrack();
+    });
+
+    document.getElementById('openSettingsBtn').addEventListener('click', () => {
+      document.getElementById('providerSelect').value = apiCfg.provider || 'audius';
+      document.getElementById('apiKeyInput').value = apiCfg.key || '';
+      document.getElementById('settingsModal').classList.remove('hidden');
+    });
+    document.getElementById('closeSettingsBtn').addEventListener('click', () => {
+      document.getElementById('settingsModal').classList.add('hidden');
+    });
+    document.getElementById('saveKeyBtn').addEventListener('click', () => {
+      apiCfg = {
+        provider: document.getElementById('providerSelect').value,
+        key: document.getElementById('apiKeyInput').value.trim()
+      };
+      localStorage.setItem(KEY_STORE, JSON.stringify(apiCfg));
+      document.getElementById('settingsModal').classList.add('hidden');
     });
 
     renderWaveform();
-    syncStage();
-    renderDrawer();
-    searchCatalog('lofi');
+    loadNovidades();
   </script>
 </body>
 </html>
