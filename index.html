@@ -1,55 +1,223 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Meu Player YT Audio</title>
+  <title>CS Player — YT Audio</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --bg-void: #070709;
+      --bg-panel: #0e0f13;
+      --bg-card: #14161c;
+      --border-silver: rgba(212, 216, 224, 0.14);
+      --silver: #d4d8e0;
+      --silver-muted: #8e95a2;
+      --neon-pink: #ff2a85;
+      --neon-pink-glow: rgba(255, 42, 133, 0.35);
+    }
+
+    body {
+      background:
+        radial-gradient(circle at 85% 0%, rgba(255, 42, 133, 0.11), transparent 38%),
+        radial-gradient(circle at 15% 20%, rgba(212, 216, 224, 0.06), transparent 42%),
+        var(--bg-void);
+      color: var(--silver);
+    }
+
+    .glass-panel {
+      background: rgba(14, 15, 19, 0.88);
+      backdrop-filter: blur(14px);
+      border-color: var(--border-silver);
+    }
+
+    .silver-chrome {
+      background: linear-gradient(135deg, #f3f5f8 0%, #b4bcc9 48%, #e2e6ed 100%);
+      color: #090a0d;
+    }
+
+    .neon-btn {
+      background: var(--neon-pink);
+      box-shadow: 0 0 18px var(--neon-pink-glow);
+    }
+    .neon-btn:hover {
+      background: #ff4796;
+      box-shadow: 0 0 24px rgba(255, 42, 133, 0.55);
+    }
+
+    .neon-ring {
+      border-color: rgba(255, 42, 133, 0.65);
+      box-shadow: 0 0 0 1px rgba(255, 42, 133, 0.25), 0 10px 28px -12px rgba(255, 42, 133, 0.45);
+    }
+
+    /* Barra de progresso customizada prata -> rosa neon */
+    input[type="range"].neon-range {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 5px;
+      border-radius: 999px;
+      background: linear-gradient(
+        to right,
+        var(--neon-pink) 0%,
+        var(--neon-pink) var(--progress, 0%),
+        rgba(212, 216, 224, 0.18) var(--progress, 0%),
+        rgba(212, 216, 224, 0.18) 100%
+      );
+      cursor: pointer;
+    }
+    input[type="range"].neon-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 13px;
+      height: 13px;
+      border-radius: 999px;
+      background: #f3f5f8;
+      border: 2px solid var(--neon-pink);
+      box-shadow: 0 0 10px var(--neon-pink);
+    }
+  </style>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen pb-32">
+<body class="min-h-screen flex flex-col pb-28 selection:bg-[#ff2a85]/30 selection:text-white">
 
-  <div class="max-w-xl mx-auto p-6 space-y-6">
-    <header class="flex items-center justify-between">
-      <h1 class="text-xl font-bold tracking-tight">Meu Player</h1>
-      <span class="text-xs text-zinc-500">YouTube Audio Mode</span>
-    </header>
+  <div class="flex flex-1 min-h-screen">
+    <!-- Sidebar (estilo referência, oculta em telas muito pequenas ou colapsável) -->
+    <aside class="hidden md:flex md:w-60 shrink-0 flex-col justify-between glass-panel border-r p-4">
+      <div class="space-y-6">
+        <div class="flex items-center justify-between px-2">
+          <div class="flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] shadow-[0_0_10px_#ff2a85]"></span>
+            <span class="font-bold tracking-wide text-sm text-[#f3f5f8]">CS PLAYER</span>
+          </div>
+          <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-white/15 text-[#b4bcc9]">
+            YT Audio
+          </span>
+        </div>
 
-    <!-- Adicionar nova música por link, ID ou título -->
-    <form id="addForm" class="space-y-2">
-      <div class="flex gap-2">
-        <input
-          id="urlInput"
-          type="text"
-          placeholder="Cole link/ID do YouTube ou digite o nome..."
-          class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
-        />
-        <button
-          type="submit"
-          class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg text-sm font-medium transition"
-        >
-          Adicionar
-        </button>
+        <nav class="space-y-1 text-sm">
+          <button data-tab="discover" class="nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium">
+            <span>Descobrir</span>
+          </button>
+          <button data-tab="queue" class="nav-tab w-full flex items-center justify-between px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
+            <span>Minha Fila</span>
+            <span id="queueCountBadge" class="text-xs px-1.5 py-0.5 rounded bg-white/10 text-[#d4d8e0]">0</span>
+          </button>
+          <button data-tab="recent" class="nav-tab w-full flex items-center gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition">
+            <span>Recentes</span>
+          </button>
+        </nav>
       </div>
 
-      <input
-        id="titleInput"
-        type="text"
-        placeholder="Título opcional (ex: Dernière danse - Indila)"
-        class="w-full bg-zinc-900/70 border border-zinc-800 rounded-lg px-3.5 py-2 text-xs outline-none focus:border-emerald-500"
-      />
-
-      <div class="flex items-center justify-between text-xs">
-        <span id="formFeedback" class="text-zinc-400">
-          Aceita watch?v=, youtu.be/, shorts/ ou ID de 11 chars.
-        </span>
-        <button type="button" id="ytSearchBtn" class="text-emerald-400 hover:underline">
-          Buscar no YouTube
+      <div class="space-y-2 border-t border-white/10 pt-3">
+        <button id="resetDefaultBtn" class="w-full text-left text-xs px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#ff4796] hover:bg-white/5 transition">
+          Restaurar fila padrão
         </button>
       </div>
-    </form>
+    </aside>
 
-    <!-- Lista de músicas -->
-    <div id="playlistEl" class="space-y-2"></div>
+    <!-- Área principal -->
+    <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar com busca -->
+      <header class="sticky top-0 z-20 glass-panel border-b px-4 md:px-6 py-3 flex items-center gap-3">
+        <div class="md:hidden flex items-center gap-2 shrink-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] shadow-[0_0_10px_#ff2a85]"></span>
+          <span class="font-bold text-sm text-[#f3f5f8]">CS PLAYER</span>
+        </div>
+
+        <form id="addForm" class="flex-1 flex flex-col gap-2 max-w-4xl mx-auto w-full">
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input
+              id="urlInput"
+              type="text"
+              placeholder="Cole link/ID do YouTube ou digite o nome para buscar..."
+              class="flex-1 bg-[#090a0d] border border-white/15 rounded-full px-4 py-2 text-sm text-[#f3f5f8] placeholder:text-[#6f7685] outline-none focus:border-[#ff2a85] transition"
+            />
+            <input
+              id="titleInput"
+              type="text"
+              placeholder="Título opcional"
+              class="sm:w-52 bg-[#090a0d] border border-white/15 rounded-full px-4 py-2 text-sm text-[#f3f5f8] placeholder:text-[#6f7685] outline-none focus:border-[#d4d8e0] transition"
+            />
+            <div class="flex gap-2">
+              <button
+                type="button"
+                id="ytSearchBtn"
+                class="px-3.5 py-2 rounded-full border border-white/20 text-xs font-medium text-[#d4d8e0] hover:border-[#ff2a85] hover:text-white transition whitespace-nowrap"
+              >
+                Buscar YT
+              </button>
+              <button
+                type="submit"
+                class="neon-btn px-4 py-2 rounded-full text-xs font-semibold text-white transition whitespace-nowrap"
+              >
+                Adicionar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between px-2 text-[11px]">
+            <span id="formFeedback" class="text-[#8e95a2]">
+              Aceita watch?v=, youtu.be/, shorts/ ou ID de 11 chars.
+            </span>
+            <span class="text-[#8e95a2] hidden sm:inline">Preto • Prata • Rosa Neon</span>
+          </div>
+        </form>
+      </header>
+
+      <!-- Conteúdo -->
+      <main class="max-w-6xl w-full mx-auto px-4 md:px-6 py-6 space-y-7">
+        <!-- Hero Banner em destaque -->
+        <section class="relative overflow-hidden rounded-2xl border border-white/15 bg-[#111319] min-h-[190px] flex items-end">
+          <img
+            id="heroCover"
+            src="https://i.ytimg.com/vi/jfKfPfyJRdk/maxresdefault.jpg"
+            onerror="this.src='https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg'"
+            alt="Capa em destaque"
+            class="absolute inset-0 w-full h-full object-cover opacity-45 scale-105"
+          />
+          <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/65 to-transparent"></div>
+
+          <div class="relative z-10 p-5 md:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4 w-full">
+            <div class="space-y-1.5 min-w-0">
+              <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#ff4796] font-semibold">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#ff2a85]"></span>
+                Em reprodução
+              </span>
+              <h1 id="heroTitle" class="text-xl md:text-2xl font-bold text-[#f3f5f8] truncate">
+                Selecione uma faixa
+              </h1>
+              <p id="heroMeta" class="text-xs text-[#b4bcc9]">Modo áudio oculto • Sem backend</p>
+            </div>
+
+            <div class="flex items-center gap-2.5 shrink-0">
+              <button
+                id="heroPlayBtn"
+                class="neon-btn px-5 py-2.5 rounded-full text-xs font-semibold text-white transition"
+              >
+                ▶ Tocar
+              </button>
+              <button
+                id="heroNextBtn"
+                class="silver-chrome px-4 py-2.5 rounded-full text-xs font-semibold hover:opacity-90 transition"
+              >
+                Próxima
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Grade de faixas -->
+        <section class="space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="sectionHeading" class="text-base md:text-lg font-semibold text-[#f3f5f8]">
+              Sua biblioteca na fila
+            </h2>
+            <span id="trackCounter" class="text-xs text-[#8e95a2]">0 faixas</span>
+          </div>
+
+          <div id="playlistEl" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+        </section>
+      </main>
+    </div>
   </div>
 
   <!-- Player YouTube oculto (1x1px para não travar em background) -->
@@ -57,29 +225,43 @@
     <div id="ytPlayer"></div>
   </div>
 
-  <!-- Barra de controle fixa (só áudio) -->
-  <footer class="fixed bottom-0 left-0 right-0 bg-zinc-900/95 border-t border-zinc-800 backdrop-blur p-4">
-    <div class="max-w-xl mx-auto space-y-2.5">
-      <div class="flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div id="nowTitle" class="text-sm font-medium truncate">Selecione uma música</div>
-          <div id="timeDisplay" class="text-xs text-zinc-400">0:00 / 0:00</div>
+  <!-- Dock inferior fixo -->
+  <footer class="fixed bottom-0 left-0 right-0 z-30 glass-panel border-t px-4 py-3">
+    <div class="max-w-6xl mx-auto flex flex-col gap-2">
+      <div class="flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            id="dockThumb"
+            src="https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg"
+            alt=""
+            class="w-11 h-11 rounded-lg object-cover border border-white/15 bg-[#14161c] shrink-0"
+          />
+          <div class="min-w-0">
+            <div id="nowTitle" class="text-sm font-medium text-[#f3f5f8] truncate">Selecione uma música</div>
+            <div id="timeDisplay" class="text-[11px] text-[#8e95a2] tabular-nums">0:00 / 0:00</div>
+          </div>
         </div>
+
         <div class="flex items-center gap-2 shrink-0">
-          <button id="prevBtn" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Anterior</button>
-          <button id="playPauseBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Play</button>
-          <button id="nextBtn" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Próxima</button>
+          <button id="prevBtn" class="px-3 py-1.5 rounded-full border border-white/15 text-xs text-[#d4d8e0] hover:border-white/35 transition">
+            Anterior
+          </button>
+          <button id="playPauseBtn" class="neon-btn px-5 py-1.5 rounded-full text-xs font-semibold text-white transition">
+            Play
+          </button>
+          <button id="nextBtn" class="px-3 py-1.5 rounded-full border border-white/15 text-xs text-[#d4d8e0] hover:border-white/35 transition">
+            Próxima
+          </button>
         </div>
       </div>
 
-      <!-- Barra de progresso -->
       <input
         id="seekBar"
         type="range"
         min="0"
         max="100"
         value="0"
-        class="w-full accent-emerald-500 cursor-pointer h-1.5"
+        class="neon-range w-full"
       />
     </div>
   </footer>
@@ -87,14 +269,17 @@
   <!-- API oficial do YouTube -->
   <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const STORAGE_KEY = 'meu_player_yt_tracks';
+    const STORAGE_KEY = 'cs_player_yt_tracks_v1';
+    const RECENT_KEY = 'cs_player_yt_recent_v1';
 
     const defaultTracks = [
       { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study' },
       { id: '5qap5aO4i9A', title: 'Classic Lofi Mix' }
     ];
 
-    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultTracks;
+    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [...defaultTracks];
+    let recentIds = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    let activeTab = 'discover';
     let currentIndex = 0;
     let player = null;
     let isPlaying = false;
@@ -102,8 +287,14 @@
 
     const playlistEl = document.getElementById('playlistEl');
     const nowTitle = document.getElementById('nowTitle');
+    const heroTitle = document.getElementById('heroTitle');
+    const heroCover = document.getElementById('heroCover');
+    const heroMeta = document.getElementById('heroMeta');
+    const dockThumb = document.getElementById('dockThumb');
     const timeDisplay = document.getElementById('timeDisplay');
     const playPauseBtn = document.getElementById('playPauseBtn');
+    const heroPlayBtn = document.getElementById('heroPlayBtn');
+    const heroNextBtn = document.getElementById('heroNextBtn');
     const prevBtn = document.getElementById('prevBtn');
     const nextBtn = document.getElementById('nextBtn');
     const seekBar = document.getElementById('seekBar');
@@ -112,6 +303,10 @@
     const titleInput = document.getElementById('titleInput');
     const formFeedback = document.getElementById('formFeedback');
     const ytSearchBtn = document.getElementById('ytSearchBtn');
+    const queueCountBadge = document.getElementById('queueCountBadge');
+    const trackCounter = document.getElementById('trackCounter');
+    const sectionHeading = document.getElementById('sectionHeading');
+    const resetDefaultBtn = document.getElementById('resetDefaultBtn');
 
     function extractVideoId(input) {
       const text = input.trim();
@@ -137,39 +332,99 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
     }
 
+    function pushRecent(id) {
+      recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, 12);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds));
+    }
+
     function setFeedback(msg, tone = 'neutral') {
       const colors = {
-        neutral: 'text-zinc-400',
-        warn: 'text-amber-400',
-        ok: 'text-emerald-400'
+        neutral: 'text-[#8e95a2]',
+        warn: 'text-amber-300',
+        ok: 'text-[#ff4796]'
       };
       formFeedback.textContent = msg;
       formFeedback.className = colors[tone] || colors.neutral;
     }
 
+    function updateProgressVisual(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      seekBar.value = clamped;
+      seekBar.style.setProperty('--progress', `${clamped}%`);
+    }
+
+    function syncHeroAndDock(track) {
+      if (!track) return;
+      const thumb = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
+      nowTitle.textContent = track.title;
+      heroTitle.textContent = track.title;
+      heroMeta.textContent = `ID ${track.id} • Modo áudio oculto`;
+      heroCover.src = `https://i.ytimg.com/vi/${track.id}/maxresdefault.jpg`;
+      dockThumb.src = thumb;
+    }
+
+    function getVisibleItems() {
+      if (activeTab === 'recent') {
+        return recentIds
+          .map((id) => tracks.find((t) => t.id === id))
+          .filter(Boolean)
+          .map((track) => ({ track, index: tracks.indexOf(track) }));
+      }
+      return tracks.map((track, index) => ({ track, index }));
+    }
+
     function renderPlaylist() {
-      if (!tracks.length) {
-        playlistEl.innerHTML = '<p class="text-sm text-zinc-500">Nenhuma música na lista.</p>';
+      queueCountBadge.textContent = String(tracks.length);
+      const items = getVisibleItems();
+      trackCounter.textContent = `${items.length} ${items.length === 1 ? 'faixa' : 'faixas'}`;
+
+      if (!items.length) {
+        playlistEl.innerHTML = '<p class="text-sm text-[#8e95a2] col-span-full">Nenhuma faixa por aqui ainda.</p>';
         return;
       }
 
-      playlistEl.innerHTML = tracks.map((track, idx) => {
-        const active = idx === currentIndex;
+      playlistEl.innerHTML = items.map(({ track, index }) => {
+        const active = index === currentIndex;
         return `
-          <div class="flex items-center gap-2 p-2.5 rounded-lg border transition ${
-            active ? 'bg-zinc-900 border-emerald-500/60' : 'bg-zinc-900/60 border-zinc-800 hover:bg-zinc-900'
+          <article class="group rounded-xl bg-[#111319] border p-2.5 flex flex-col gap-2.5 transition ${
+            active ? 'neon-ring' : 'border-white/10 hover:border-white/30'
           }">
-            <button onclick="playIndex(${idx})" class="flex items-center gap-3 flex-1 min-w-0 text-left">
-              <img src="https://i.ytimg.com/vi/${track.id}/mqdefault.jpg" alt="" class="w-12 h-9 rounded object-cover bg-zinc-800 shrink-0" />
-              <div class="min-w-0">
-                <div class="text-sm font-medium truncate ${active ? 'text-emerald-400' : ''}">${escapeHtml(track.title)}</div>
-                <div class="text-xs text-zinc-500 truncate">${track.id}</div>
-              </div>
+            <button onclick="playIndex(${index})" class="relative aspect-video w-full rounded-lg overflow-hidden bg-[#090a0d] text-left">
+              <img
+                src="https://i.ytimg.com/vi/${track.id}/mqdefault.jpg"
+                alt=""
+                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+              />
+              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
+                active ? 'neon-btn text-white' : 'bg-black/75 text-[#f3f5f8] border border-white/15'
+              }">
+                ${active && isPlaying ? 'Tocando' : 'Play'}
+              </span>
             </button>
-            <button onclick="removeTrack(${idx})" class="text-xs text-zinc-500 hover:text-red-400 px-2 py-1">Remover</button>
-          </div>
+
+            <div class="flex items-start justify-between gap-2 min-w-0">
+              <button onclick="playIndex(${index})" class="min-w-0 text-left flex-1">
+                <div class="text-sm font-medium truncate ${active ? 'text-[#ff4796]' : 'text-[#f3f5f8]'}">
+                  ${escapeHtml(track.title)}
+                </div>
+                <div class="text-[11px] text-[#8e95a2] truncate">${track.id}</div>
+              </button>
+              <button
+                onclick="removeTrack(${index})"
+                class="text-[11px] text-[#8e95a2] hover:text-[#ff4796] px-1.5 py-0.5 shrink-0"
+                title="Remover"
+              >
+                ✕
+              </button>
+            </div>
+          </article>
         `;
       }).join('');
+    }
+
+    function setPlayLabels(playing) {
+      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
+      heroPlayBtn.textContent = playing ? '❚❚ Pausar' : '▶ Tocar';
     }
 
     function onYouTubeIframeAPIReady() {
@@ -185,24 +440,27 @@
         },
         events: {
           onReady: () => {
+            if (tracks[0]) syncHeroAndDock(tracks[0]);
             renderPlaylist();
             startProgressLoop();
           },
           onStateChange: (event) => {
             if (event.data === YT.PlayerState.PLAYING) {
               isPlaying = true;
-              playPauseBtn.textContent = 'Pause';
+              setPlayLabels(true);
               const data = player.getVideoData();
-              if (data?.title && tracks[currentIndex]) {
-                const track = tracks[currentIndex];
-                if (!track.customTitle) track.title = data.title;
-                nowTitle.textContent = track.title;
+              const track = tracks[currentIndex];
+              if (track) {
+                if (data?.title && !track.customTitle) track.title = data.title;
+                pushRecent(track.id);
+                syncHeroAndDock(track);
                 saveTracks();
                 renderPlaylist();
               }
             } else if (event.data === YT.PlayerState.PAUSED) {
               isPlaying = false;
-              playPauseBtn.textContent = 'Play';
+              setPlayLabels(false);
+              renderPlaylist();
             } else if (event.data === YT.PlayerState.ENDED) {
               nextTrack();
             }
@@ -214,27 +472,30 @@
     function playIndex(idx) {
       if (!player || !tracks[idx]) return;
       currentIndex = idx;
-      player.loadVideoById(tracks[idx].id);
-      nowTitle.textContent = tracks[idx].title;
+      const track = tracks[idx];
+      syncHeroAndDock(track);
+      player.loadVideoById(track.id);
       renderPlaylist();
     }
 
     function togglePlay() {
       if (!player || !tracks.length) return;
+      if (!player.getVideoData()?.video_id && tracks[currentIndex]) {
+        playIndex(currentIndex);
+        return;
+      }
       if (isPlaying) player.pauseVideo();
       else player.playVideo();
     }
 
     function prevTrack() {
       if (!tracks.length) return;
-      const idx = (currentIndex - 1 + tracks.length) % tracks.length;
-      playIndex(idx);
+      playIndex((currentIndex - 1 + tracks.length) % tracks.length);
     }
 
     function nextTrack() {
       if (!tracks.length) return;
-      const idx = (currentIndex + 1) % tracks.length;
-      playIndex(idx);
+      playIndex((currentIndex + 1) % tracks.length);
     }
 
     function removeTrack(idx) {
@@ -252,12 +513,13 @@
         const current = player.getCurrentTime() || 0;
         timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
         if (duration > 0) {
-          seekBar.value = Math.min(100, (current / duration) * 100);
+          updateProgressVisual((current / duration) * 100);
         }
       }, 500);
     }
 
     seekBar.addEventListener('input', () => {
+      updateProgressVisual(Number(seekBar.value));
       if (!player || typeof player.getDuration !== 'function') return;
       const duration = player.getDuration() || 0;
       player.seekTo((seekBar.value / 100) * duration, true);
@@ -280,7 +542,7 @@
       const id = extractVideoId(raw);
 
       if (!id) {
-        setFeedback('Isso parece um nome, não um link/ID. Use "Buscar no YouTube" e cole o link.', 'warn');
+        setFeedback('Isso parece um nome, não um link/ID. Use "Buscar YT" e cole o link.', 'warn');
         return;
       }
 
@@ -299,10 +561,39 @@
       if (tracks.length === 1) playIndex(0);
     });
 
+    document.querySelectorAll('.nav-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeTab = btn.dataset.tab;
+        document.querySelectorAll('.nav-tab').forEach((b) => {
+          b.className = 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#f3f5f8] hover:bg-white/5 transition';
+        });
+        btn.className = 'nav-tab w-full flex items-center justify-between gap-3 px-3 py-2 rounded-lg bg-white/10 text-[#f3f5f8] font-medium';
+
+        sectionHeading.textContent =
+          activeTab === 'recent' ? 'Tocadas recentemente' :
+          activeTab === 'queue' ? 'Minha fila completa' :
+          'Sua biblioteca na fila';
+
+        renderPlaylist();
+      });
+    });
+
+    resetDefaultBtn.addEventListener('click', () => {
+      tracks = [...defaultTracks];
+      currentIndex = 0;
+      saveTracks();
+      syncHeroAndDock(tracks[0]);
+      renderPlaylist();
+      setFeedback('Fila padrão restaurada.', 'neutral');
+    });
+
     playPauseBtn.addEventListener('click', togglePlay);
+    heroPlayBtn.addEventListener('click', togglePlay);
+    heroNextBtn.addEventListener('click', nextTrack);
     prevBtn.addEventListener('click', prevTrack);
     nextBtn.addEventListener('click', nextTrack);
 
+    if (tracks[0]) syncHeroAndDock(tracks[0]);
     renderPlaylist();
   </script>
 </body>
