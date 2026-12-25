@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CS Player — YT Audio</title>
+  <title>CS Player — SoundCloud Mode</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     :root {
@@ -25,7 +25,7 @@
     }
 
     .glass-panel {
-      background: rgba(14, 15, 19, 0.9);
+      background: rgba(14, 15, 19, 0.92);
       backdrop-filter: blur(14px);
       border-color: var(--border-silver);
     }
@@ -75,9 +75,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col pb-28 selection:bg-[#ff2a85]/30 selection:text-white">
+<body class="min-h-screen flex flex-col pb-40 selection:bg-[#ff2a85]/30 selection:text-white">
 
   <div class="flex flex-1 min-h-screen">
+    <!-- Sidebar -->
     <aside class="hidden md:flex md:w-60 shrink-0 flex-col justify-between glass-panel border-r p-4">
       <div class="space-y-6">
         <div class="flex items-center justify-between px-2">
@@ -86,7 +87,7 @@
             <span class="font-bold tracking-wide text-sm text-[#f3f5f8]">CS PLAYER</span>
           </div>
           <span class="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded border border-white/15 text-[#b4bcc9]">
-            YT Audio
+            SoundCloud
           </span>
         </div>
 
@@ -105,13 +106,18 @@
       </div>
 
       <div class="space-y-2 border-t border-white/10 pt-3">
+        <button id="toggleWidgetBtn" class="w-full text-left text-xs px-3 py-2 rounded-lg text-[#b4bcc9] hover:text-white hover:bg-white/5 transition">
+          Ocultar/Mostrar widget SC
+        </button>
         <button id="resetDefaultBtn" class="w-full text-left text-xs px-3 py-2 rounded-lg text-[#8e95a2] hover:text-[#ff4796] hover:bg-white/5 transition">
           Restaurar fila padrão
         </button>
       </div>
     </aside>
 
+    <!-- Área principal -->
     <div class="flex-1 flex flex-col min-w-0">
+      <!-- Topbar -->
       <header class="sticky top-0 z-20 glass-panel border-b px-4 md:px-6 py-3 flex items-center gap-3">
         <div class="md:hidden flex items-center gap-2 shrink-0">
           <span class="w-2.5 h-2.5 rounded-full bg-[#ff2a85] shadow-[0_0_10px_#ff2a85]"></span>
@@ -123,7 +129,7 @@
             <input
               id="urlInput"
               type="text"
-              placeholder="Cole link/ID do YouTube ou digite o nome para buscar..."
+              placeholder="Cole link do SoundCloud ou digite o nome para buscar..."
               class="flex-1 bg-[#090a0d] border border-white/15 rounded-full px-4 py-2 text-sm text-[#f3f5f8] placeholder:text-[#6f7685] outline-none focus:border-[#ff2a85] transition"
             />
             <input
@@ -135,10 +141,10 @@
             <div class="flex gap-2">
               <button
                 type="button"
-                id="ytSearchBtn"
+                id="scSearchBtn"
                 class="px-3.5 py-2 rounded-full border border-white/20 text-xs font-medium text-[#d4d8e0] hover:border-[#ff2a85] hover:text-white transition whitespace-nowrap"
               >
-                Buscar YT
+                Buscar SC
               </button>
               <button
                 type="submit"
@@ -151,21 +157,23 @@
 
           <div class="flex items-center justify-between px-2 text-[11px] gap-2">
             <span id="formFeedback" class="text-[#8e95a2] truncate">
-              Aceita watch?v=, youtu.be/, shorts/ ou ID de 11 chars.
+              Aceita links de música ou playlist do soundcloud.com.
             </span>
-            <span id="engineStatus" class="text-[#b4bcc9] shrink-0">Player: iniciando...</span>
+            <span id="engineStatus" class="text-[#b4bcc9] shrink-0">Widget: iniciando...</span>
           </div>
         </form>
       </header>
 
+      <!-- Conteúdo -->
       <main class="max-w-6xl w-full mx-auto px-4 md:px-6 py-6 space-y-7">
+        <!-- Hero Banner -->
         <section class="relative overflow-hidden rounded-2xl border border-white/15 bg-[#111319] min-h-[190px] flex items-end">
+          <div class="absolute inset-0 bg-[radial-gradient(circle_at_75%_30%,rgba(255,42,133,0.22),transparent_55%),linear-gradient(135deg,#0b0c10_0%,#181b24_55%,#090a0d_100%)]"></div>
           <img
             id="heroCover"
-            src="https://i.ytimg.com/vi/jfKfPfyJRdk/maxresdefault.jpg"
-            onerror="this.src='https://i.ytimg.com/vi/jfKfPfyJRdk/hqdefault.jpg'"
-            alt="Capa em destaque"
-            class="absolute inset-0 w-full h-full object-cover opacity-45 scale-105"
+            src=""
+            alt=""
+            class="absolute inset-0 w-full h-full object-cover opacity-35 hidden"
           />
           <div class="absolute inset-0 bg-gradient-to-t from-[#070709] via-[#070709]/65 to-transparent"></div>
 
@@ -173,12 +181,12 @@
             <div class="space-y-1.5 min-w-0">
               <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-[#ff4796] font-semibold">
                 <span class="w-1.5 h-1.5 rounded-full bg-[#ff2a85]"></span>
-                Em reprodução
+                SoundCloud Widget Mode
               </span>
               <h1 id="heroTitle" class="text-xl md:text-2xl font-bold text-[#f3f5f8] truncate">
                 Selecione uma faixa
               </h1>
-              <p id="heroMeta" class="text-xs text-[#b4bcc9]">Modo áudio oculto • Sem backend</p>
+              <p id="heroMeta" class="text-xs text-[#b4bcc9]">Preto • Prata • Rosa Neon</p>
             </div>
 
             <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
@@ -195,18 +203,19 @@
                 Próxima
               </button>
               <a
-                id="openYtLink"
-                href="https://www.youtube.com/watch?v=jfKfPfyJRdk"
+                id="openScLink"
+                href="https://soundcloud.com"
                 target="_blank"
                 rel="noopener noreferrer"
                 class="px-3.5 py-2.5 rounded-full border border-white/20 text-xs text-[#d4d8e0] hover:border-[#ff2a85] transition"
               >
-                Abrir no YT
+                Abrir no SC
               </a>
             </div>
           </div>
         </section>
 
+        <!-- Grade de faixas -->
         <section class="space-y-3">
           <div class="flex items-center justify-between">
             <h2 id="sectionHeading" class="text-base md:text-lg font-semibold text-[#f3f5f8]">
@@ -215,31 +224,32 @@
             <span id="trackCounter" class="text-xs text-[#8e95a2]">0 faixas</span>
           </div>
 
-          <div id="playlistEl" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3.5"></div>
+          <div id="playlistEl" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5"></div>
         </section>
       </main>
     </div>
   </div>
 
-  <!-- Player YouTube oculto (1x1px para não travar em background) -->
-  <div class="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden">
-    <div id="ytPlayer"></div>
-  </div>
-
+  <!-- Dock inferior fixo com Widget oficial do SoundCloud -->
   <footer class="fixed bottom-0 left-0 right-0 z-30 glass-panel border-t px-4 py-3">
-    <div class="max-w-6xl mx-auto flex flex-col gap-2">
+    <div class="max-w-6xl mx-auto flex flex-col gap-2.5">
+      <!-- Widget SC compacto (pode recolher pela sidebar) -->
+      <div id="scWidgetWrap" class="w-full overflow-hidden rounded-lg border border-white/10 bg-[#090a0d]">
+        <iframe
+          id="scWidget"
+          width="100%"
+          height="92"
+          scrolling="no"
+          frameborder="no"
+          allow="autoplay"
+          src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/forss/flickermood&color=%23ff2a85&auto_play=false&hide_related=true&show_comments=false&show_user=true&show_reposts=false&show_teaser=false"
+        ></iframe>
+      </div>
+
       <div class="flex items-center justify-between gap-4">
-        <div class="flex items-center gap-3 min-w-0">
-          <img
-            id="dockThumb"
-            src="https://i.ytimg.com/vi/jfKfPfyJRdk/mqdefault.jpg"
-            alt=""
-            class="w-11 h-11 rounded-lg object-cover border border-white/15 bg-[#14161c] shrink-0"
-          />
-          <div class="min-w-0">
-            <div id="nowTitle" class="text-sm font-medium text-[#f3f5f8] truncate">Selecione uma música</div>
-            <div id="timeDisplay" class="text-[11px] text-[#8e95a2] tabular-nums">0:00 / 0:00</div>
-          </div>
+        <div class="min-w-0">
+          <div id="nowTitle" class="text-sm font-medium text-[#f3f5f8] truncate">Selecione uma música</div>
+          <div id="timeDisplay" class="text-[11px] text-[#8e95a2] tabular-nums">0:00 / 0:00</div>
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
@@ -266,33 +276,36 @@
     </div>
   </footer>
 
-  <script src="https://www.youtube.com/iframe_api"></script>
+  <!-- SoundCloud Widget API oficial -->
+  <script src="https://w.soundcloud.com/player/api.js"></script>
   <script>
-    const STORAGE_KEY = 'cs_player_yt_tracks_v1';
-    const RECENT_KEY = 'cs_player_yt_recent_v1';
+    const STORAGE_KEY = 'cs_player_sc_tracks_v1';
+    const RECENT_KEY = 'cs_player_sc_recent_v1';
 
     const defaultTracks = [
-      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study' },
-      { id: '5qap5aO4i9A', title: 'Classic Lofi Mix' }
+      { url: 'https://soundcloud.com/forss/flickermood', title: 'Flickermood — Forss', artist: 'Forss' },
+      { url: 'https://soundcloud.com/chilledcow/lofi-hip-hop-mix', title: 'Lofi Hip Hop Mix', artist: 'SoundCloud' }
     ];
 
     let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [...defaultTracks];
-    let recentIds = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+    let recentUrls = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
     let activeTab = 'discover';
     let currentIndex = 0;
-    let player = null;
-    let playerReady = false;
-    let pendingPlayIndex = null;
+    let widget = null;
+    let widgetReady = false;
     let isPlaying = false;
-    let progressTimer = null;
+    let durationMs = 0;
+    let widgetHidden = false;
 
+    const scIframe = document.getElementById('scWidget');
+    const scWidgetWrap = document.getElementById('scWidgetWrap');
+    const toggleWidgetBtn = document.getElementById('toggleWidgetBtn');
     const playlistEl = document.getElementById('playlistEl');
     const nowTitle = document.getElementById('nowTitle');
     const heroTitle = document.getElementById('heroTitle');
     const heroCover = document.getElementById('heroCover');
     const heroMeta = document.getElementById('heroMeta');
-    const dockThumb = document.getElementById('dockThumb');
-    const openYtLink = document.getElementById('openYtLink');
+    const openScLink = document.getElementById('openScLink');
     const timeDisplay = document.getElementById('timeDisplay');
     const playPauseBtn = document.getElementById('playPauseBtn');
     const heroPlayBtn = document.getElementById('heroPlayBtn');
@@ -305,18 +318,11 @@
     const titleInput = document.getElementById('titleInput');
     const formFeedback = document.getElementById('formFeedback');
     const engineStatus = document.getElementById('engineStatus');
-    const ytSearchBtn = document.getElementById('ytSearchBtn');
+    const scSearchBtn = document.getElementById('scSearchBtn');
     const queueCountBadge = document.getElementById('queueCountBadge');
     const trackCounter = document.getElementById('trackCounter');
     const sectionHeading = document.getElementById('sectionHeading');
     const resetDefaultBtn = document.getElementById('resetDefaultBtn');
-
-    function extractVideoId(input) {
-      const text = input.trim();
-      if (/^[a-zA-Z0-9_-]{11}$/.test(text)) return text;
-      const match = text.match(/(?:v=|youtu\.be\/|embed\/|shorts\/|live\/)([a-zA-Z0-9_-]{11})/);
-      return match ? match[1] : null;
-    }
 
     function escapeHtml(str = '') {
       return String(str).replace(/[&<>"']/g, (m) => ({
@@ -324,10 +330,15 @@
       }[m]));
     }
 
-    function formatTime(sec) {
-      if (!Number.isFinite(sec) || sec < 0) return '0:00';
-      const m = Math.floor(sec / 60);
-      const s = Math.floor(sec % 60);
+    function isValidSoundCloudUrl(text) {
+      return /^https?:\/\/(www\.|m\.|on\.)?soundcloud\.com\/.+/i.test(text.trim());
+    }
+
+    function formatTime(ms) {
+      if (!Number.isFinite(ms) || ms < 0) return '0:00';
+      const totalSec = Math.floor(ms / 1000);
+      const m = Math.floor(totalSec / 60);
+      const s = totalSec % 60;
       return `${m}:${String(s).padStart(2, '0')}`;
     }
 
@@ -335,9 +346,9 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
     }
 
-    function pushRecent(id) {
-      recentIds = [id, ...recentIds.filter((x) => x !== id)].slice(0, 12);
-      localStorage.setItem(RECENT_KEY, JSON.stringify(recentIds));
+    function pushRecent(url) {
+      recentUrls = [url, ...recentUrls.filter((x) => x !== url)].slice(0, 15);
+      localStorage.setItem(RECENT_KEY, JSON.stringify(recentUrls));
     }
 
     function setFeedback(msg, tone = 'neutral') {
@@ -356,21 +367,29 @@
       seekBar.style.setProperty('--progress', `${clamped}%`);
     }
 
+    function setPlayLabels(playing) {
+      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
+      heroPlayBtn.textContent = playing ? '❚❚ Pausar' : '▶ Tocar';
+    }
+
     function syncHeroAndDock(track) {
       if (!track) return;
-      const thumb = `https://i.ytimg.com/vi/${track.id}/hqdefault.jpg`;
       nowTitle.textContent = track.title;
       heroTitle.textContent = track.title;
-      heroMeta.textContent = `ID ${track.id} • Modo áudio oculto`;
-      heroCover.src = `https://i.ytimg.com/vi/${track.id}/maxresdefault.jpg`;
-      dockThumb.src = thumb;
-      openYtLink.href = `https://www.youtube.com/watch?v=${track.id}`;
+      heroMeta.textContent = `${track.artist || 'SoundCloud'} • Atribuição mantida`;
+      openScLink.href = track.url;
+      if (track.artwork) {
+        heroCover.src = track.artwork;
+        heroCover.classList.remove('hidden');
+      } else {
+        heroCover.classList.add('hidden');
+      }
     }
 
     function getVisibleItems() {
       if (activeTab === 'recent') {
-        return recentIds
-          .map((id) => tracks.find((t) => t.id === id))
+        return recentUrls
+          .map((url) => tracks.find((t) => t.url === url))
           .filter(Boolean)
           .map((track) => ({ track, index: tracks.indexOf(track) }));
       }
@@ -390,28 +409,17 @@
       playlistEl.innerHTML = items.map(({ track, index }) => {
         const active = index === currentIndex;
         return `
-          <article class="group rounded-xl bg-[#111319] border p-2.5 flex flex-col gap-2.5 transition ${
+          <article class="rounded-xl bg-[#111319] border p-3 flex flex-col gap-2.5 transition ${
             active ? 'neon-ring' : 'border-white/10 hover:border-white/30'
           }">
-            <button onclick="playIndex(${index})" class="relative aspect-video w-full rounded-lg overflow-hidden bg-[#090a0d] text-left">
-              <img
-                src="https://i.ytimg.com/vi/${track.id}/mqdefault.jpg"
-                alt=""
-                class="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-              />
-              <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-full text-[10px] font-semibold ${
-                active ? 'neon-btn text-white' : 'bg-black/75 text-[#f3f5f8] border border-white/15'
-              }">
-                ${active && isPlaying ? 'Tocando' : 'Play'}
-              </span>
-            </button>
-
             <div class="flex items-start justify-between gap-2 min-w-0">
               <button onclick="playIndex(${index})" class="min-w-0 text-left flex-1">
                 <div class="text-sm font-medium truncate ${active ? 'text-[#ff4796]' : 'text-[#f3f5f8]'}">
                   ${escapeHtml(track.title)}
                 </div>
-                <div class="text-[11px] text-[#8e95a2] truncate">${track.id}</div>
+                <div class="text-[11px] text-[#8e95a2] truncate">
+                  ${escapeHtml(track.artist || 'SoundCloud')}
+                </div>
               </button>
               <button
                 onclick="removeTrack(${index})"
@@ -421,93 +429,94 @@
                 ✕
               </button>
             </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <button
+                onclick="playIndex(${index})"
+                class="px-3 py-1 rounded-full text-[11px] font-semibold transition ${
+                  active ? 'neon-btn text-white' : 'bg-white/10 text-[#f3f5f8] hover:bg-white/20'
+                }"
+              >
+                ${active && isPlaying ? 'Tocando' : 'Tocar'}
+              </button>
+              <a
+                href="${escapeHtml(track.url)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="text-[11px] text-[#8e95a2] hover:text-[#ff4796] transition"
+              >
+                SC ↗
+              </a>
+            </div>
           </article>
         `;
       }).join('');
     }
 
-    function setPlayLabels(playing) {
-      playPauseBtn.textContent = playing ? 'Pause' : 'Play';
-      heroPlayBtn.textContent = playing ? '❚❚ Pausar' : '▶ Tocar';
-    }
-
-    function initYouTubePlayer() {
-      if (player || !window.YT || !window.YT.Player) return;
-      const origin = window.location.origin && window.location.origin !== 'null'
-        ? window.location.origin
-        : undefined;
-
-      player = new YT.Player('ytPlayer', {
-        height: '1',
-        width: '1',
-        videoId: tracks[0]?.id || '',
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          rel: 0,
-          playsinline: 1,
-          enablejsapi: 1,
-          ...(origin ? { origin } : {})
-        },
-        events: {
-          onReady: () => {
-            playerReady = true;
-            engineStatus.textContent = 'Player: pronto';
-            if (tracks[0]) syncHeroAndDock(tracks[0]);
-            renderPlaylist();
-            startProgressLoop();
-            if (pendingPlayIndex !== null) {
-              const idx = pendingPlayIndex;
-              pendingPlayIndex = null;
-              playIndex(idx);
-            }
-          },
-          onError: (e) => {
-            engineStatus.textContent = `Erro YT ${e.data}`;
-            setFeedback('Vídeo bloqueado para embed ou indisponível. Use "Abrir no YT".', 'warn');
-          },
-          onStateChange: (event) => {
-            if (event.data === YT.PlayerState.PLAYING) {
-              isPlaying = true;
-              engineStatus.textContent = 'Player: tocando';
-              setPlayLabels(true);
-              const data = player.getVideoData();
-              const track = tracks[currentIndex];
-              if (track) {
-                if (data?.title && !track.customTitle) track.title = data.title;
-                pushRecent(track.id);
-                syncHeroAndDock(track);
-                saveTracks();
-                renderPlaylist();
-              }
-            } else if (event.data === YT.PlayerState.PAUSED) {
-              isPlaying = false;
-              engineStatus.textContent = 'Player: pausado';
-              setPlayLabels(false);
-              renderPlaylist();
-            } else if (event.data === YT.PlayerState.ENDED) {
-              nextTrack();
-            }
-          }
-        }
+    function bindCurrentSoundMeta() {
+      if (!widget) return;
+      widget.getCurrentSound((sound) => {
+        if (!sound || !tracks[currentIndex]) return;
+        const track = tracks[currentIndex];
+        if (!track.customTitle && sound.title) track.title = sound.title;
+        if (sound.user?.username) track.artist = sound.user.username;
+        if (sound.artwork_url) track.artwork = sound.artwork_url.replace('-large', '-t500x500');
+        saveTracks();
+        syncHeroAndDock(track);
+        renderPlaylist();
+      });
+      widget.getDuration((d) => {
+        durationMs = d || 0;
       });
     }
 
-    window.onYouTubeIframeAPIReady = function () {
-      initYouTubePlayer();
-    };
-
-    // Fallback caso a API já esteja carregada antes do callback
-    const ytPoll = setInterval(() => {
-      if (window.YT && window.YT.Player) {
-        initYouTubePlayer();
-        clearInterval(ytPoll);
+    function initWidget() {
+      if (!window.SC || !window.SC.Widget) {
+        engineStatus.textContent = 'Widget: erro ao carregar API';
+        return;
       }
-    }, 300);
-    setTimeout(() => {
-      clearInterval(ytPoll);
-      if (!playerReady) engineStatus.textContent = 'Player: sem resposta (verifique bloqueio)';
-    }, 10000);
+
+      widget = SC.Widget(scIframe);
+
+      widget.bind(SC.Widget.Events.READY, () => {
+        widgetReady = true;
+        engineStatus.textContent = 'Widget: pronto';
+        if (tracks[0]) syncHeroAndDock(tracks[0]);
+        bindCurrentSoundMeta();
+      });
+
+      widget.bind(SC.Widget.Events.PLAY, () => {
+        isPlaying = true;
+        engineStatus.textContent = 'Widget: tocando';
+        setPlayLabels(true);
+        if (tracks[currentIndex]) pushRecent(tracks[currentIndex].url);
+        bindCurrentSoundMeta();
+        renderPlaylist();
+      });
+
+      widget.bind(SC.Widget.Events.PAUSE, () => {
+        isPlaying = false;
+        engineStatus.textContent = 'Widget: pausado';
+        setPlayLabels(false);
+        renderPlaylist();
+      });
+
+      widget.bind(SC.Widget.Events.FINISH, () => {
+        nextTrack();
+      });
+
+      widget.bind(SC.Widget.Events.PLAY_PROGRESS, (e) => {
+        const currentMs = e.currentPosition || 0;
+        const dur = durationMs || 0;
+        timeDisplay.textContent = `${formatTime(currentMs)} / ${formatTime(dur)}`;
+        if (dur > 0) updateProgressVisual((currentMs / dur) * 100);
+      });
+
+      widget.bind(SC.Widget.Events.ERROR, () => {
+        engineStatus.textContent = 'Widget: erro na faixa';
+        setFeedback('Faixa indisponível para embed ou link inválido. Teste "Abrir no SC".', 'warn');
+      });
+    }
 
     function playIndex(idx) {
       if (!tracks[idx]) return;
@@ -516,29 +525,28 @@
       syncHeroAndDock(track);
       renderPlaylist();
 
-      if (!playerReady || !player || typeof player.loadVideoById !== 'function') {
-        pendingPlayIndex = idx;
-        engineStatus.textContent = 'Player: carregando faixa...';
-        initYouTubePlayer();
+      if (!widgetReady || !widget) {
+        engineStatus.textContent = 'Widget: carregando...';
         return;
       }
 
-      player.loadVideoById(track.id);
+      durationMs = 0;
+      updateProgressVisual(0);
+      widget.load(track.url, {
+        auto_play: true,
+        color: 'ff2a85',
+        hide_related: true,
+        show_comments: false,
+        show_user: true,
+        show_reposts: false,
+        show_teaser: false,
+        callback: () => bindCurrentSoundMeta()
+      });
     }
 
     function togglePlay() {
-      if (!tracks.length) return;
-      if (!playerReady || !player) {
-        playIndex(currentIndex);
-        return;
-      }
-      const currentVid = player.getVideoData?.()?.video_id;
-      if (!currentVid && tracks[currentIndex]) {
-        playIndex(currentIndex);
-        return;
-      }
-      if (isPlaying) player.pauseVideo();
-      else player.playVideo();
+      if (!widgetReady || !widget) return;
+      widget.toggle();
     }
 
     function prevTrack() {
@@ -558,60 +566,51 @@
       renderPlaylist();
     }
 
-    function startProgressLoop() {
-      clearInterval(progressTimer);
-      progressTimer = setInterval(() => {
-        if (!player || typeof player.getDuration !== 'function') return;
-        const duration = player.getDuration() || 0;
-        const current = player.getCurrentTime() || 0;
-        timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
-        if (duration > 0) {
-          updateProgressVisual((current / duration) * 100);
-        }
-      }, 500);
-    }
-
     seekBar.addEventListener('input', () => {
       updateProgressVisual(Number(seekBar.value));
-      if (!player || typeof player.getDuration !== 'function') return;
-      const duration = player.getDuration() || 0;
-      player.seekTo((seekBar.value / 100) * duration, true);
+      if (!widgetReady || !widget || !durationMs) return;
+      widget.seekTo((Number(seekBar.value) / 100) * durationMs);
     });
 
-    ytSearchBtn.addEventListener('click', () => {
+    scSearchBtn.addEventListener('click', () => {
       const termo = urlInput.value.trim();
       if (!termo) {
-        setFeedback('Digite o nome da música para abrir a busca.', 'warn');
+        setFeedback('Digite o nome da música para buscar no SoundCloud.', 'warn');
         return;
       }
-      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(termo)}`;
-      window.open(url, '_blank', 'noopener,noreferrer');
-      setFeedback('Busca aberta no YouTube (sem busca interna). Copie o link e clique em Adicionar.', 'neutral');
+      window.open(`https://soundcloud.com/search?q=${encodeURIComponent(termo)}`, '_blank', 'noopener,noreferrer');
+      setFeedback('Busca aberta no SoundCloud. Copie o link da música e clique em Adicionar.', 'neutral');
     });
 
     addForm.addEventListener('submit', (e) => {
       e.preventDefault();
       const raw = urlInput.value.trim();
-      const id = extractVideoId(raw);
 
-      if (!id) {
-        setFeedback('Isso é um nome, não um link/ID. Clique em "Buscar YT", copie o link e cole aqui.', 'warn');
+      if (!isValidSoundCloudUrl(raw)) {
+        setFeedback('Cole um link válido do soundcloud.com (ou clique em "Buscar SC").', 'warn');
         return;
       }
 
       const customTitle = titleInput.value.trim();
       tracks.push({
-        id,
-        title: customTitle || `Faixa ${id}`,
+        url: raw,
+        title: customTitle || 'Faixa do SoundCloud',
+        artist: 'SoundCloud',
         customTitle: Boolean(customTitle)
       });
 
       saveTracks();
       urlInput.value = '';
       titleInput.value = '';
-      setFeedback('Música adicionada à fila.', 'ok');
+      setFeedback('Faixa adicionada à fila.', 'ok');
       renderPlaylist();
       if (tracks.length === 1) playIndex(0);
+    });
+
+    toggleWidgetBtn.addEventListener('click', () => {
+      widgetHidden = !widgetHidden;
+      scWidgetWrap.classList.toggle('hidden', widgetHidden);
+      toggleWidgetBtn.textContent = widgetHidden ? 'Mostrar widget SC' : 'Ocultar widget SC';
     });
 
     document.querySelectorAll('.nav-tab').forEach((btn) => {
@@ -654,6 +653,7 @@
 
     if (tracks[0]) syncHeroAndDock(tracks[0]);
     renderPlaylist();
+    initWidget();
   </script>
 </body>
 </html>
