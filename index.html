@@ -3,87 +3,98 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Player Free - Audius</title>
+  <title>Meu Player YT Audio</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-zinc-950 text-zinc-100 min-h-screen p-6">
-  <div class="max-w-xl mx-auto space-y-6">
-    <h1 class="text-2xl font-bold">Meu Player Free</h1>
+<body class="bg-zinc-950 text-zinc-100 min-h-screen pb-32">
 
-    <form id="searchForm" class="flex gap-2">
+  <div class="max-w-xl mx-auto p-6 space-y-6">
+    <header class="flex items-center justify-between">
+      <h1 class="text-xl font-bold tracking-tight">Meu Player</h1>
+      <span class="text-xs text-zinc-500">YouTube Audio Mode</span>
+    </header>
+
+    <!-- Adicionar nova música por link ou ID -->
+    <form id="addForm" class="flex gap-2">
       <input
-        id="searchInput"
+        id="urlInput"
         type="text"
-        placeholder="Buscar música ou artista (ex: lofi, synthwave)..."
-        class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-4 py-2 outline-none focus:border-purple-500"
+        placeholder="Cole um link do YouTube ou ID..."
+        class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
       />
-      <button type="submit" class="bg-purple-600 hover:bg-purple-500 px-5 py-2 rounded-lg font-medium">
-        Buscar
+      <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg text-sm font-medium transition">
+        Adicionar
       </button>
     </form>
 
-    <div id="results" class="space-y-2"></div>
+    <!-- Lista de músicas -->
+    <div id="playlistEl" class="space-y-2"></div>
   </div>
 
-  <!-- Player fixo no rodapé -->
-  <div class="fixed bottom-0 left-0 right-0 bg-zinc-900/95 border-t border-zinc-800 p-4 backdrop-blur">
-    <div class="max-w-xl mx-auto flex flex-col gap-2">
-      <div id="nowPlaying" class="text-sm text-zinc-400 truncate">Nenhuma faixa tocando</div>
-      <audio id="audioPlayer" controls class="w-full h-10"></audio>
+  <!-- Player YouTube oculto (1x1px para não travar em background) -->
+  <div class="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden">
+    <div id="ytPlayer"></div>
+  </div>
+
+  <!-- Barra de controle fixa (só áudio) -->
+  <footer class="fixed bottom-0 left-0 right-0 bg-zinc-900/95 border-t border-zinc-800 backdrop-blur p-4">
+    <div class="max-w-xl mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div id="nowTitle" class="text-sm font-medium truncate">Selecione uma música</div>
+          <div id="timeDisplay" class="text-xs text-zinc-400">0:00 / 0:00</div>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="prevBtn" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Anterior</button>
+          <button id="playPauseBtn" class="px-4 py-1.5 rounded-full bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold">Play</button>
+          <button id="nextBtn" class="px-2.5 py-1.5 rounded bg-zinc-800 hover:bg-zinc-700 text-xs">Próxima</button>
+        </div>
+      </div>
+
+      <!-- Barra de progresso -->
+      <input
+        id="seekBar"
+        type="range"
+        min="0"
+        max="100"
+        value="0"
+        class="w-full accent-emerald-500 cursor-pointer h-1.5"
+      />
     </div>
-  </div>
+  </footer>
 
+  <!-- API oficial do YouTube -->
+  <script src="https://www.youtube.com/iframe_api"></script>
   <script>
-    const API_BASE = 'https://api.audius.co/v1';
-    const APP_NAME = 'MeuPlayerFree';
+    const STORAGE_KEY = 'meu_player_yt_tracks';
 
-    const searchForm = document.getElementById('searchForm');
-    const searchInput = document.getElementById('searchInput');
-    const resultsEl = document.getElementById('results');
-    const audioPlayer = document.getElementById('audioPlayer');
-    const nowPlaying = document.getElementById('nowPlaying');
+    // Playlist inicial (você pode editar ou adicionar pela tela)
+    const defaultTracks = [
+      { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study' },
+      { id: '5qap5aO4i9A', title: 'Classic Lofi Mix' }
+    ];
 
-    async function buscarFaixas(termo) {
-      resultsEl.innerHTML = '<p class="text-zinc-400 text-sm">Buscando...</p>';
-      try {
-        const res = await fetch(
-          `${API_BASE}/tracks/search?query=${encodeURIComponent(termo)}&app_name=${APP_NAME}`
-        );
-        const json = await res.json();
-        const tracks = json.data || [];
+    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || defaultTracks;
+    let currentIndex = 0;
+    let player = null;
+    let isPlaying = false;
+    let progressTimer = null;
 
-        if (!tracks.length) {
-          resultsEl.innerHTML = '<p class="text-zinc-400 text-sm">Nada encontrado.</p>';
-          return;
-        }
+    const playlistEl = document.getElementById('playlistEl');
+    const nowTitle = document.getElementById('nowTitle');
+    const timeDisplay = document.getElementById('timeDisplay');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const seekBar = document.getElementById('seekBar');
+    const addForm = document.getElementById('addForm');
+    const urlInput = document.getElementById('urlInput');
 
-        resultsEl.innerHTML = tracks.slice(0, 12).map((track) => {
-          const capa = track.artwork?.['150x150'] || '';
-          const artista = track.user?.name || 'Artista desconhecido';
-          return `
-            <button
-              onclick="tocarFaixa('${track.id}', '${escapeHtml(track.title)}', '${escapeHtml(artista)}')"
-              class="w-full flex items-center gap-3 p-2.5 bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 rounded-lg text-left transition"
-            >
-              <img src="${capa}" alt="" class="w-12 h-12 rounded object-cover bg-zinc-800" />
-              <div class="min-w-0 flex-1">
-                <div class="font-medium truncate">${escapeHtml(track.title)}</div>
-                <div class="text-xs text-zinc-400 truncate">${escapeHtml(artista)}</div>
-              </div>
-              <span class="text-purple-400 text-sm font-medium px-2">Play</span>
-            </button>
-          `;
-        }).join('');
-      } catch (err) {
-        resultsEl.innerHTML = '<p class="text-red-400 text-sm">Erro ao carregar da API.</p>';
-        console.error(err);
-      }
-    }
-
-    function tocarFaixa(id, titulo, artista) {
-      audioPlayer.src = `${API_BASE}/tracks/${id}/stream?app_name=${APP_NAME}`;
-      audioPlayer.play();
-      nowPlaying.textContent = `Tocando: ${titulo} — ${artista}`;
+    function extractVideoId(input) {
+      const text = input.trim();
+      if (/^[a-zA-Z0-9_-]{11}$/.test(text)) return text;
+      const match = text.match(/(?:v=|youtu\.be\/|embed\/|shorts\/)([a-zA-Z0-9_-]{11})/);
+      return match ? match[1] : null;
     }
 
     function escapeHtml(str = '') {
@@ -92,14 +103,151 @@
       }[m]));
     }
 
-    searchForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const termo = searchInput.value.trim();
-      if (termo) buscarFaixas(termo);
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return '0:00';
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function saveTracks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+    }
+
+    function renderPlaylist() {
+      if (!tracks.length) {
+        playlistEl.innerHTML = '<p class="text-sm text-zinc-500">Nenhuma música na lista.</p>';
+        return;
+      }
+
+      playlistEl.innerHTML = tracks.map((track, idx) => {
+        const active = idx === currentIndex;
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-lg border transition ${
+            active ? 'bg-zinc-900 border-emerald-500/60' : 'bg-zinc-900/60 border-zinc-800 hover:bg-zinc-900'
+          }">
+            <button onclick="playIndex(${idx})" class="flex items-center gap-3 flex-1 min-w-0 text-left">
+              <img src="https://i.ytimg.com/vi/${track.id}/mqdefault.jpg" alt="" class="w-12 h-9 rounded object-cover bg-zinc-800 shrink-0" />
+              <div class="min-w-0">
+                <div class="text-sm font-medium truncate ${active ? 'text-emerald-400' : ''}">${escapeHtml(track.title)}</div>
+                <div class="text-xs text-zinc-500 truncate">${track.id}</div>
+              </div>
+            </button>
+            <button onclick="removeTrack(${idx})" class="text-xs text-zinc-500 hover:text-red-400 px-2 py-1">Remover</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function onYouTubeIframeAPIReady() {
+      player = new YT.Player('ytPlayer', {
+        height: '1',
+        width: '1',
+        videoId: tracks[0]?.id || '',
+        playerVars: {
+          autoplay: 0,
+          controls: 0,
+          rel: 0,
+          playsinline: 1
+        },
+        events: {
+          onReady: () => {
+            renderPlaylist();
+            startProgressLoop();
+          },
+          onStateChange: (event) => {
+            if (event.data === YT.PlayerState.PLAYING) {
+              isPlaying = true;
+              playPauseBtn.textContent = 'Pause';
+              const data = player.getVideoData();
+              if (data?.title && tracks[currentIndex]) {
+                tracks[currentIndex].title = data.title;
+                nowTitle.textContent = data.title;
+                saveTracks();
+                renderPlaylist();
+              }
+            } else if (event.data === YT.PlayerState.PAUSED) {
+              isPlaying = false;
+              playPauseBtn.textContent = 'Play';
+            } else if (event.data === YT.PlayerState.ENDED) {
+              nextTrack();
+            }
+          }
+        }
+      });
+    }
+
+    function playIndex(idx) {
+      if (!player || !tracks[idx]) return;
+      currentIndex = idx;
+      player.loadVideoById(tracks[idx].id);
+      nowTitle.textContent = tracks[idx].title;
+      renderPlaylist();
+    }
+
+    function togglePlay() {
+      if (!player || !tracks.length) return;
+      if (isPlaying) player.pauseVideo();
+      else player.playVideo();
+    }
+
+    function prevTrack() {
+      if (!tracks.length) return;
+      const idx = (currentIndex - 1 + tracks.length) % tracks.length;
+      playIndex(idx);
+    }
+
+    function nextTrack() {
+      if (!tracks.length) return;
+      const idx = (currentIndex + 1) % tracks.length;
+      playIndex(idx);
+    }
+
+    function removeTrack(idx) {
+      tracks.splice(idx, 1);
+      if (currentIndex >= tracks.length) currentIndex = 0;
+      saveTracks();
+      renderPlaylist();
+    }
+
+    function startProgressLoop() {
+      clearInterval(progressTimer);
+      progressTimer = setInterval(() => {
+        if (!player || typeof player.getDuration !== 'function') return;
+        const duration = player.getDuration() || 0;
+        const current = player.getCurrentTime() || 0;
+        timeDisplay.textContent = `${formatTime(current)} / ${formatTime(duration)}`;
+        if (duration > 0) {
+          seekBar.value = Math.min(100, (current / duration) * 100);
+        }
+      }, 500);
+    }
+
+    seekBar.addEventListener('input', () => {
+      if (!player || typeof player.getDuration !== 'function') return;
+      const duration = player.getDuration() || 0;
+      player.seekTo((seekBar.value / 100) * duration, true);
     });
 
-    // Busca inicial para já abrir com músicas
-    buscarFaixas('lofi');
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = extractVideoId(urlInput.value);
+      if (!id) {
+        alert('Link ou ID do YouTube inválido.');
+        return;
+      }
+      tracks.push({ id, title: `Faixa ${id}` });
+      saveTracks();
+      urlInput.value = '';
+      renderPlaylist();
+      if (tracks.length === 1) playIndex(0);
+    });
+
+    playPauseBtn.addEventListener('click', togglePlay);
+    prevBtn.addEventListener('click', prevTrack);
+    nextBtn.addEventListener('click', nextTrack);
+
+    renderPlaylist();
   </script>
 </body>
 </html>
