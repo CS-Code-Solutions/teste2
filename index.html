@@ -8,9 +8,7 @@
   <style>
     :root {
       --bg-void: #070709;
-      --bg-surface: #0e0f14;
       --silver: #e5e8ee;
-      --silver-muted: #949ba8;
       --neon-pink: #ff2a85;
       --neon-pink-glow: rgba(255, 42, 133, 0.42);
     }
@@ -39,19 +37,18 @@
       transition: background-color 120ms ease, height 180ms ease;
     }
 
-    /* Esconde scrollbar na gaveta */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
 </head>
 <body class="min-h-screen flex flex-col justify-between select-none selection:bg-[#ff2a85]/30 selection:text-white">
 
-  <!-- Topo minimalista (sem barra de busca/cabeçalho pesado) -->
+  <!-- Topo minimalista -->
   <header class="w-full max-w-md mx-auto px-5 pt-5 pb-2 flex items-center justify-between">
     <button
       id="drawerToggleTop"
       class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:text-white hover:bg-white/10 transition"
-      title="Abrir biblioteca e adicionar"
+      title="Abrir biblioteca e pesquisa"
       aria-label="Abrir biblioteca"
     >
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -67,41 +64,28 @@
     <button
       id="moreOptionsBtn"
       class="w-9 h-9 rounded-full flex items-center justify-center text-[#c6cdd8] hover:text-white hover:bg-white/10 transition tracking-widest text-sm"
-      title="Opções do widget"
+      title="Opções"
       aria-label="Opções"
     >
       •••
     </button>
   </header>
 
-  <!-- Palco principal estilo Now Playing -->
+  <!-- Palco principal -->
   <main class="w-full max-w-md mx-auto px-6 py-3 flex-1 flex flex-col justify-center gap-6">
-    <!-- Capa centralizada -->
     <div class="relative aspect-square w-full max-w-[340px] mx-auto rounded-3xl overflow-hidden border border-white/15 bg-[#111319] shadow-[0_24px_60px_-18px_rgba(0,0,0,0.9)]">
       <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_25%,rgba(255,42,133,0.28),transparent_60%),linear-gradient(160deg,#171a22_0%,#090a0e_100%)]"></div>
-      <img
-        id="coverImg"
-        src=""
-        alt=""
-        class="relative z-10 w-full h-full object-cover hidden"
-      />
+      <img id="coverImg" src="" alt="" class="relative z-10 w-full h-full object-cover hidden" />
       <div id="coverFallback" class="relative z-10 w-full h-full flex flex-col items-center justify-center gap-3 p-6 text-center">
-        <div class="w-16 h-16 rounded-2xl silver-disc flex items-center justify-center text-2xl font-black">
-          ♪
-        </div>
+        <div class="w-16 h-16 rounded-2xl silver-disc flex items-center justify-center text-2xl font-black">♪</div>
         <span class="text-xs uppercase tracking-[0.22em] text-[#949ba8]">CS Player</span>
       </div>
     </div>
 
-    <!-- Título, artista e curtir -->
     <div class="flex items-start justify-between gap-4">
       <div class="min-w-0">
-        <h1 id="trackTitle" class="text-2xl font-bold tracking-tight text-[#f3f5f8] truncate">
-          Flickermood
-        </h1>
-        <p id="trackArtist" class="text-sm text-[#949ba8] truncate mt-0.5">
-          Forss
-        </p>
+        <h1 id="trackTitle" class="text-2xl font-bold tracking-tight text-[#f3f5f8] truncate">Flickermood</h1>
+        <p id="trackArtist" class="text-sm text-[#949ba8] truncate mt-0.5">Forss</p>
       </div>
 
       <button
@@ -109,83 +93,38 @@
         class="mt-1 w-11 h-11 rounded-full border border-white/15 flex items-center justify-center text-xl text-[#e5e8ee] hover:border-[#ff2a85] transition shrink-0"
         title="Curtir (salvo localmente)"
         aria-label="Curtir"
-      >
-        ♡
-      </button>
+      >♡</button>
     </div>
 
-    <!-- Waveform interativo (estilo referência) -->
     <div class="space-y-2">
-      <div
-        id="waveformEl"
-        class="h-12 w-full flex items-center justify-between gap-[2px] cursor-pointer touch-none"
-        role="slider"
-        aria-label="Progresso da música"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-valuenow="0"
-      ></div>
+      <div id="waveformEl" class="h-12 w-full flex items-center justify-between gap-[2px] cursor-pointer touch-none"></div>
       <div class="flex items-center justify-between text-[11px] text-[#949ba8] tabular-nums">
         <span id="timeCurrent">0:00</span>
         <span id="timeTotal">0:00</span>
       </div>
     </div>
 
-    <!-- Controles principais -->
     <div class="flex items-center justify-between px-1">
-      <button
-        id="shuffleBtn"
-        class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition"
-        title="Aleatório"
-        aria-label="Aleatório"
-      >
+      <button id="shuffleBtn" class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition" title="Aleatório">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5" />
         </svg>
       </button>
 
-      <button
-        id="prevBtn"
-        class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition"
-        title="Anterior"
-        aria-label="Anterior"
-      >
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" />
-        </svg>
+      <button id="prevBtn" class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition" title="Anterior">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z" /></svg>
       </button>
 
-      <button
-        id="playPauseBtn"
-        class="w-16 h-16 rounded-full silver-disc flex items-center justify-center hover:scale-105 active:scale-95 transition neon-glow"
-        title="Play / Pause"
-        aria-label="Play ou Pause"
-      >
-        <svg id="playIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M8 5v14l11-7z" />
-        </svg>
-        <svg id="pauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M6 5h4v14H6zm8 0h4v14h-4z" />
-        </svg>
+      <button id="playPauseBtn" class="w-16 h-16 rounded-full silver-disc flex items-center justify-center hover:scale-105 active:scale-95 transition neon-glow" title="Play / Pause">
+        <svg id="playIcon" class="w-7 h-7 ml-0.5" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z" /></svg>
+        <svg id="pauseIcon" class="w-7 h-7 hidden" fill="currentColor" viewBox="0 0 24 24"><path d="M6 5h4v14H6zm8 0h4v14h-4z" /></svg>
       </button>
 
-      <button
-        id="nextBtn"
-        class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition"
-        title="Próxima"
-        aria-label="Próxima"
-      >
-        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24">
-          <path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" />
-        </svg>
+      <button id="nextBtn" class="w-12 h-12 rounded-full flex items-center justify-center text-[#f3f5f8] hover:bg-white/10 transition" title="Próxima">
+        <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM6 18l8.5-6L6 6z" /></svg>
       </button>
 
-      <button
-        id="repeatBtn"
-        class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition"
-        title="Repetir fila"
-        aria-label="Repetir"
-      >
+      <button id="repeatBtn" class="w-10 h-10 rounded-full flex items-center justify-center text-[#949ba8] hover:text-white transition" title="Repetir">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M17 1l4 4-4 4M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 01-4 4H3" />
         </svg>
@@ -193,102 +132,82 @@
     </div>
   </main>
 
-  <!-- Barra inferior minimalista (4 ícones como na referência) -->
+  <!-- Barra inferior minimalista -->
   <nav class="w-full max-w-md mx-auto px-8 pb-6 pt-2 flex items-center justify-between text-[#949ba8]">
-    <button id="openScLink" class="p-2 hover:text-[#ff4796] transition" title="Abrir no SoundCloud" aria-label="Abrir no SoundCloud">
+    <button id="openScLink" class="p-2 hover:text-[#ff4796] transition" title="Abrir no SoundCloud">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
       </svg>
     </button>
 
-    <button data-open-tab="likes" class="drawer-trigger p-2 hover:text-[#ff4796] transition relative" title="Curtidas" aria-label="Curtidas">
+    <button data-open-tab="likes" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Curtidas">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
       </svg>
     </button>
 
-    <button id="quickSearchBtn" class="p-2 hover:text-[#ff4796] transition" title="Buscar no SoundCloud" aria-label="Buscar no SoundCloud">
+    <button data-open-tab="search" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Pesquisar">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m1.85-5.15a7 7 0 11-14 0 7 7 0 0114 0z" />
       </svg>
     </button>
 
-    <button data-open-tab="queue" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Fila e adicionar" aria-label="Fila">
+    <button data-open-tab="queue" class="drawer-trigger p-2 hover:text-[#ff4796] transition" title="Fila">
       <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10" />
       </svg>
     </button>
   </nav>
 
-  <!-- Gaveta inferior (Fila, Curtidas, Recentes, Adicionar + Widget SC ocultável) -->
+  <!-- Gaveta -->
   <div id="libraryDrawer" class="fixed inset-0 z-50 hidden">
     <div id="drawerBackdrop" class="absolute inset-0 bg-black/75 backdrop-blur-sm"></div>
 
-    <div class="relative z-10 mt-auto max-w-md mx-auto h-[84vh] rounded-t-3xl bg-[#0d0e13] border-t border-white/15 flex flex-col overflow-hidden">
+    <div class="relative z-10 mt-auto max-w-md mx-auto h-[85vh] rounded-t-3xl bg-[#0d0e13] border-t border-white/15 flex flex-col overflow-hidden">
       <div class="px-5 pt-4 pb-3 border-b border-white/10 space-y-3">
         <div class="flex items-center justify-between">
           <div class="flex items-center gap-2">
             <span class="w-2 h-2 rounded-full bg-[#ff2a85]"></span>
-            <span class="text-sm font-semibold text-[#f3f5f8]">Biblioteca & Fila</span>
+            <span class="text-sm font-semibold text-[#f3f5f8]">Pesquisa & Biblioteca</span>
           </div>
-          <button id="closeDrawerBtn" class="text-xs px-3 py-1 rounded-full bg-white/10 text-[#e5e8ee] hover:bg-white/20">
-            Fechar
-          </button>
+          <button id="closeDrawerBtn" class="text-xs px-3 py-1 rounded-full bg-white/10 text-[#e5e8ee] hover:bg-white/20">Fechar</button>
         </div>
 
-        <!-- Abas -->
-        <div class="flex gap-1.5 text-xs">
-          <button data-tab="queue" class="tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold">
-            Fila (<span id="queueCount">0</span>)
-          </button>
-          <button data-tab="likes" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]">
-            Curtidas (<span id="likesCount">0</span>)
-          </button>
-          <button data-tab="recent" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]">
-            Recentes
-          </button>
+        <div class="flex gap-1.5 text-xs overflow-x-auto no-scrollbar">
+          <button data-tab="search" class="tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold shrink-0">Pesquisar</button>
+          <button data-tab="queue" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Fila (<span id="queueCount">0</span>)</button>
+          <button data-tab="likes" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Curtidas (<span id="likesCount">0</span>)</button>
+          <button data-tab="recent" class="tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0">Recentes</button>
         </div>
 
-        <!-- Adicionar faixa -->
-        <form id="addForm" class="space-y-2">
+        <!-- Campo único: filtra resultados na hora ou adiciona URL SC via oEmbed -->
+        <form id="searchAddForm" class="space-y-2">
           <div class="flex gap-2">
             <input
-              id="urlInput"
+              id="queryInput"
               type="text"
-              placeholder="Cole link do SoundCloud ou nome..."
+              placeholder="Buscar nome/artista ou colar link do SoundCloud..."
               class="flex-1 bg-[#070709] border border-white/15 rounded-xl px-3 py-2 text-xs text-[#f3f5f8] outline-none focus:border-[#ff2a85]"
             />
-            <button type="button" id="scSearchBtn" class="px-3 py-2 rounded-xl border border-white/20 text-xs text-[#e5e8ee]">
-              Buscar
-            </button>
-            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white">
-              +
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-[#ff2a85] text-xs font-semibold text-white shrink-0">
+              Aplicar
             </button>
           </div>
-          <input
-            id="titleInput"
-            type="text"
-            placeholder="Título opcional"
-            class="w-full bg-[#070709] border border-white/10 rounded-xl px-3 py-1.5 text-xs text-[#f3f5f8] outline-none focus:border-white/30"
-          />
-          <div id="drawerFeedback" class="text-[11px] text-[#949ba8] truncate">
-            Curtidas locais sem conta SC.
+          <div class="flex items-center justify-between text-[11px] text-[#949ba8]">
+            <span id="drawerFeedback" class="truncate">Resultados locais + catálogo rápido + oEmbed.</span>
+            <button type="button" id="scExternalSearchBtn" class="text-[#ff4796] hover:underline shrink-0 ml-2">
+              Abrir no SC ↗
+            </button>
           </div>
         </form>
       </div>
 
-      <!-- Lista -->
       <div id="drawerList" class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-2"></div>
 
-      <!-- Rodapé da gaveta: widget SC oculto por padrão -->
       <div class="border-t border-white/10 p-3 bg-[#090a0d] space-y-2">
         <div class="flex items-center justify-between text-[11px] text-[#949ba8]">
-          <button id="toggleWidgetBtn" class="hover:text-[#ff4796] transition">
-            Mostrar widget SC nativo
-          </button>
-          <button id="resetDefaultBtn" class="hover:text-white transition">
-            Restaurar padrão
-          </button>
+          <button id="toggleWidgetBtn" class="hover:text-[#ff4796] transition">Mostrar widget SC nativo</button>
+          <button id="resetDefaultBtn" class="hover:text-white transition">Restaurar padrão</button>
         </div>
         <div id="widgetBox" class="hidden rounded-lg overflow-hidden border border-white/10">
           <iframe
@@ -305,26 +224,28 @@
     </div>
   </div>
 
-  <!-- Widget oculto de 1px caso o usuário não abra a caixa na gaveta -->
   <div id="hiddenWidgetHost" class="fixed bottom-0 left-0 w-px h-px opacity-0 pointer-events-none overflow-hidden"></div>
 
   <script src="https://w.soundcloud.com/player/api.js"></script>
   <script>
-    const STORAGE_KEY = 'cs_player_sc_tracks_v2';
-    const LIKES_KEY = 'cs_player_sc_likes_v2';
-    const RECENT_KEY = 'cs_player_sc_recent_v2';
+    const STORAGE_KEY = 'cs_player_sc_tracks_v3';
+    const LIKES_KEY = 'cs_player_sc_likes_v3';
+    const RECENT_KEY = 'cs_player_sc_recent_v3';
 
-    const defaultTracks = [
+    const starterCatalog = [
       { url: 'https://soundcloud.com/forss/flickermood', title: 'Flickermood', artist: 'Forss', artwork: '' },
-      { url: 'https://soundcloud.com/chilledcow/lofi-hip-hop-mix', title: 'Lofi Hip Hop Mix', artist: 'SoundCloud', artwork: '' }
+      { url: 'https://soundcloud.com/chilledcow/lofi-hip-hop-mix', title: 'Lofi Hip Hop Mix', artist: 'SoundCloud', artwork: '' },
+      { url: 'https://soundcloud.com/odesza/sets/a-moment-apart', title: 'A Moment Apart (Set)', artist: 'ODESZA', artwork: '' },
+      { url: 'https://soundcloud.com/kaytranada/at-all', title: 'At All', artist: 'KAYTRANADA', artwork: '' }
     ];
 
-    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || [...defaultTracks];
+    let tracks = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null') || starterCatalog.slice(0, 2);
     let likedUrls = JSON.parse(localStorage.getItem(LIKES_KEY) || '[]');
     let recentUrls = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
 
     let currentIndex = 0;
-    let activeTab = 'queue';
+    let activeTab = 'search';
+    let searchTerm = '';
     let isPlaying = false;
     let shuffleOn = false;
     let repeatOn = false;
@@ -339,7 +260,6 @@
     const hiddenWidgetHost = document.getElementById('hiddenWidgetHost');
     const toggleWidgetBtn = document.getElementById('toggleWidgetBtn');
     const engineStatus = document.getElementById('engineStatus');
-
     const coverImg = document.getElementById('coverImg');
     const coverFallback = document.getElementById('coverFallback');
     const trackTitle = document.getElementById('trackTitle');
@@ -353,14 +273,13 @@
     const shuffleBtn = document.getElementById('shuffleBtn');
     const repeatBtn = document.getElementById('repeatBtn');
     const openScLink = document.getElementById('openScLink');
-
     const libraryDrawer = document.getElementById('libraryDrawer');
     const drawerList = document.getElementById('drawerList');
     const drawerFeedback = document.getElementById('drawerFeedback');
+    const queryInput = document.getElementById('queryInput');
     const queueCount = document.getElementById('queueCount');
     const likesCount = document.getElementById('likesCount');
 
-    // Gera 64 barras de onda (estilo referência)
     const BAR_COUNT = 64;
     const barHeights = Array.from({ length: BAR_COUNT }, (_, i) => {
       const wave = Math.sin(i * 0.35) * 0.35 + Math.cos(i * 0.85) * 0.25 + 0.55;
@@ -373,7 +292,6 @@
         const active = pct <= progressPct;
         return `<span class="wave-bar ${active ? 'bg-[#ff2a85]' : 'bg-white/25'}" style="height:${h}%"></span>`;
       }).join('');
-      waveformEl.setAttribute('aria-valuenow', String(Math.round(progressPct)));
     }
 
     function escapeHtml(str = '') {
@@ -433,46 +351,79 @@
       pauseIcon.classList.toggle('hidden', !isPlaying);
     }
 
+    function ensureInQueueAndPlay(item) {
+      let idx = tracks.findIndex((t) => t.url === item.url);
+      if (idx === -1) {
+        tracks.unshift({ ...item });
+        idx = 0;
+        saveAll();
+      }
+      playIndex(idx);
+    }
+
+    function getSearchResults() {
+      const q = searchTerm.trim().toLowerCase();
+      const pool = [...tracks];
+      starterCatalog.forEach((s) => {
+        if (!pool.some((t) => t.url === s.url)) pool.push(s);
+      });
+      if (!q) return pool;
+      return pool.filter((t) =>
+        `${t.title} ${t.artist || ''} ${t.url}`.toLowerCase().includes(q)
+      );
+    }
+
     function renderDrawer() {
       queueCount.textContent = String(tracks.length);
       likesCount.textContent = String(likedUrls.length);
 
-      let list = tracks.map((track, idx) => ({ track, idx }));
-      if (activeTab === 'likes') {
-        list = likedUrls
-          .map((u) => tracks.find((t) => t.url === u))
+      let rows = [];
+      if (activeTab === 'search') {
+        rows = getSearchResults().map((track) => ({ track, idx: tracks.findIndex((t) => t.url === track.url) }));
+      } else if (activeTab === 'likes') {
+        rows = likedUrls
+          .map((u) => tracks.find((t) => t.url === u) || starterCatalog.find((s) => s.url === u))
           .filter(Boolean)
-          .map((track) => ({ track, idx: tracks.indexOf(track) }));
+          .map((track) => ({ track, idx: tracks.findIndex((t) => t.url === track.url) }));
       } else if (activeTab === 'recent') {
-        list = recentUrls
-          .map((u) => tracks.find((t) => t.url === u))
+        rows = recentUrls
+          .map((u) => tracks.find((t) => t.url === u) || starterCatalog.find((s) => s.url === u))
           .filter(Boolean)
-          .map((track) => ({ track, idx: tracks.indexOf(track) }));
+          .map((track) => ({ track, idx: tracks.findIndex((t) => t.url === track.url) }));
+      } else {
+        rows = tracks.map((track, idx) => ({ track, idx }));
       }
 
-      if (!list.length) {
-        drawerList.innerHTML = '<p class="text-xs text-[#949ba8] py-6 text-center">Nenhuma faixa aqui.</p>';
+      if (!rows.length) {
+        drawerList.innerHTML = '<p class="text-xs text-[#949ba8] py-6 text-center">Nenhum resultado. Use "Abrir no SC ↗" e cole o link aqui.</p>';
         return;
       }
 
-      drawerList.innerHTML = list.map(({ track, idx }) => {
-        const active = idx === currentIndex;
+      drawerList.innerHTML = rows.map(({ track, idx }) => {
+        const active = idx === currentIndex && idx !== -1;
         const liked = isLiked(track.url);
+        const encoded = encodeURIComponent(JSON.stringify(track));
         return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-2xl border ${
             active ? 'border-[#ff2a85]/70 bg-[#ff2a85]/10' : 'border-white/10 bg-[#12141b]'
           }">
-            <button onclick="playIndex(${idx})" class="min-w-0 flex-1 text-left">
+            <button onclick="playFromResult('${encoded}')" class="min-w-0 flex-1 text-left">
               <div class="text-xs font-semibold truncate ${active ? 'text-[#ff4796]' : 'text-[#f3f5f8]'}">${escapeHtml(track.title)}</div>
               <div class="text-[11px] text-[#949ba8] truncate">${escapeHtml(track.artist || 'SoundCloud')}</div>
             </button>
             <button onclick="toggleLikeUrl('${encodeURIComponent(track.url)}')" class="px-2 text-base ${liked ? 'text-[#ff2a85]' : 'text-[#949ba8]'}">
               ${liked ? '♥' : '♡'}
             </button>
-            <button onclick="removeTrack(${idx})" class="px-1.5 text-xs text-[#949ba8] hover:text-[#ff4796]">✕</button>
+            ${idx !== -1 ? `<button onclick="removeTrack(${idx})" class="px-1.5 text-xs text-[#949ba8] hover:text-[#ff4796]">✕</button>` : ''}
           </div>
         `;
       }).join('');
+    }
+
+    function playFromResult(encoded) {
+      const item = JSON.parse(decodeURIComponent(encoded));
+      ensureInQueueAndPlay(item);
+      closeDrawer();
     }
 
     function toggleLikeUrl(encodedUrl) {
@@ -482,6 +433,19 @@
       saveAll();
       syncStage();
       renderDrawer();
+    }
+
+    async function resolveOEmbed(url) {
+      const endpoint = `https://soundcloud.com/oembed?format=json&url=${encodeURIComponent(url)}`;
+      const res = await fetch(endpoint);
+      if (!res.ok) throw new Error('oEmbed indisponível');
+      const data = await res.json();
+      return {
+        url,
+        title: data.title || 'Faixa do SoundCloud',
+        artist: data.author_name || 'SoundCloud',
+        artwork: data.thumbnail_url || ''
+      };
     }
 
     function bindMeta() {
@@ -592,42 +556,89 @@
       renderDrawer();
     }
 
-    // Seek pelo waveform
-    function seekFromClientX(clientX) {
+    waveformEl.addEventListener('click', (e) => {
       const rect = waveformEl.getBoundingClientRect();
-      const pct = Math.max(0, Math.min(100, ((clientX - rect.left) / rect.width) * 100));
+      const pct = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
       progressPct = pct;
       renderWaveform();
       if (widgetReady && widget && durationMs > 0) {
         widget.seekTo((pct / 100) * durationMs);
       }
-    }
-    waveformEl.addEventListener('click', (e) => seekFromClientX(e.clientX));
+    });
 
-    // Drawer controls
-    function openDrawer(tab = 'queue') {
+    function openDrawer(tab = 'search') {
       activeTab = tab;
       document.querySelectorAll('.tab-btn').forEach((b) => {
         const active = b.dataset.tab === tab;
         b.className = active
-          ? 'tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold'
-          : 'tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8]';
+          ? 'tab-btn px-3 py-1.5 rounded-full bg-[#ff2a85] text-white font-semibold shrink-0'
+          : 'tab-btn px-3 py-1.5 rounded-full bg-white/10 text-[#c6cdd8] shrink-0';
       });
       renderDrawer();
       libraryDrawer.classList.remove('hidden');
+      if (tab === 'search') setTimeout(() => queryInput.focus(), 50);
     }
 
     function closeDrawer() {
       libraryDrawer.classList.add('hidden');
     }
 
-    document.getElementById('drawerToggleTop').addEventListener('click', () => openDrawer('queue'));
+    document.getElementById('drawerToggleTop').addEventListener('click', () => openDrawer('search'));
     document.querySelectorAll('.drawer-trigger').forEach((b) => {
       b.addEventListener('click', () => openDrawer(b.dataset.openTab || 'queue'));
     });
     document.getElementById('closeDrawerBtn').addEventListener('click', closeDrawer);
     document.getElementById('drawerBackdrop').addEventListener('click', closeDrawer);
     document.querySelectorAll('.tab-btn').forEach((b) => b.addEventListener('click', () => openDrawer(b.dataset.tab)));
+
+    queryInput.addEventListener('input', () => {
+      searchTerm = queryInput.value;
+      if (!isValidScUrl(searchTerm)) {
+        activeTab = 'search';
+        renderDrawer();
+      }
+    });
+
+    document.getElementById('searchAddForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const raw = queryInput.value.trim();
+      if (!raw) {
+        searchTerm = '';
+        activeTab = 'search';
+        renderDrawer();
+        return;
+      }
+
+      if (isValidScUrl(raw)) {
+        drawerFeedback.textContent = 'Resolvendo metadados via oEmbed...';
+        try {
+          const meta = await resolveOEmbed(raw);
+          ensureInQueueAndPlay(meta);
+          queryInput.value = '';
+          searchTerm = '';
+          drawerFeedback.textContent = `Adicionada: ${meta.title}`;
+          closeDrawer();
+        } catch {
+          ensureInQueueAndPlay({ url: raw, title: 'Faixa do SoundCloud', artist: 'SoundCloud', artwork: '' });
+          queryInput.value = '';
+          searchTerm = '';
+          drawerFeedback.textContent = 'Adicionada à fila.';
+          closeDrawer();
+        }
+        return;
+      }
+
+      searchTerm = raw;
+      activeTab = 'search';
+      renderDrawer();
+      drawerFeedback.textContent = 'Filtrado localmente. Para faixas novas, use "Abrir no SC ↗".';
+    });
+
+    document.getElementById('scExternalSearchBtn').addEventListener('click', () => {
+      const q = queryInput.value.trim();
+      const target = q ? `https://soundcloud.com/search?q=${encodeURIComponent(q)}` : 'https://soundcloud.com/search';
+      window.open(target, '_blank', 'noopener,noreferrer');
+    });
 
     document.getElementById('playPauseBtn').addEventListener('click', () => {
       if (widgetReady && widget) widget.toggle();
@@ -651,66 +662,25 @@
       repeatBtn.classList.toggle('text-[#ff4796]', repeatOn);
     });
 
-    function openScSearch() {
-      const q = document.getElementById('urlInput').value.trim();
-      const target = q ? `https://soundcloud.com/search?q=${encodeURIComponent(q)}` : 'https://soundcloud.com/search';
-      window.open(target, '_blank', 'noopener,noreferrer');
-    }
-
-    document.getElementById('scSearchBtn').addEventListener('click', openScSearch);
-    document.getElementById('quickSearchBtn').addEventListener('click', () => {
-      openDrawer('queue');
-      openScSearch();
-    });
-
-    document.getElementById('addForm').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const urlInput = document.getElementById('urlInput');
-      const titleInput = document.getElementById('titleInput');
-      const raw = urlInput.value.trim();
-      if (!isValidScUrl(raw)) {
-        drawerFeedback.textContent = 'Cole um link válido do soundcloud.com.';
-        return;
-      }
-      const customTitle = titleInput.value.trim();
-      tracks.push({
-        url: raw,
-        title: customTitle || 'Faixa do SoundCloud',
-        artist: 'SoundCloud',
-        artwork: '',
-        customTitle: Boolean(customTitle)
-      });
-      urlInput.value = '';
-      titleInput.value = '';
-      drawerFeedback.textContent = 'Adicionada à fila.';
-      saveAll();
-      renderDrawer();
-      if (tracks.length === 1) playIndex(0);
-    });
-
     toggleWidgetBtn.addEventListener('click', () => {
       widgetVisibleInDrawer = !widgetVisibleInDrawer;
       widgetBox.classList.toggle('hidden', !widgetVisibleInDrawer);
+      if (widgetVisibleInDrawer) widgetBox.appendChild(scIframe);
+      else hiddenWidgetHost.appendChild(scIframe);
       toggleWidgetBtn.textContent = widgetVisibleInDrawer ? 'Ocultar widget SC nativo' : 'Mostrar widget SC nativo';
     });
 
-    document.getElementById('moreOptionsBtn').addEventListener('click', () => openDrawer('queue'));
+    document.getElementById('moreOptionsBtn').addEventListener('click', () => openDrawer('search'));
 
     document.getElementById('resetDefaultBtn').addEventListener('click', () => {
-      tracks = [...defaultTracks];
+      tracks = starterCatalog.slice(0, 2);
       currentIndex = 0;
       saveAll();
       syncStage();
       renderDrawer();
     });
 
-    // Mantém o widget oculto fora da tela até o usuário abrir o drawer
     hiddenWidgetHost.appendChild(scIframe);
-    toggleWidgetBtn.addEventListener('click', () => {
-      if (widgetVisibleInDrawer) widgetBox.appendChild(scIframe);
-      else hiddenWidgetHost.appendChild(scIframe);
-    }, { capture: true });
-
     syncStage();
     renderWaveform();
     renderDrawer();
