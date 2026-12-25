@@ -14,17 +14,38 @@
       <span class="text-xs text-zinc-500">YouTube Audio Mode</span>
     </header>
 
-    <!-- Adicionar nova música por link ou ID -->
-    <form id="addForm" class="flex gap-2">
+    <!-- Adicionar nova música por link, ID ou título -->
+    <form id="addForm" class="space-y-2">
+      <div class="flex gap-2">
+        <input
+          id="urlInput"
+          type="text"
+          placeholder="Cole link/ID do YouTube ou digite o nome..."
+          class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+        />
+        <button
+          type="submit"
+          class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg text-sm font-medium transition"
+        >
+          Adicionar
+        </button>
+      </div>
+
       <input
-        id="urlInput"
+        id="titleInput"
         type="text"
-        placeholder="Cole um link do YouTube ou ID..."
-        class="flex-1 bg-zinc-900 border border-zinc-800 rounded-lg px-3.5 py-2 text-sm outline-none focus:border-emerald-500"
+        placeholder="Título opcional (ex: Dernière danse - Indila)"
+        class="w-full bg-zinc-900/70 border border-zinc-800 rounded-lg px-3.5 py-2 text-xs outline-none focus:border-emerald-500"
       />
-      <button type="submit" class="bg-emerald-600 hover:bg-emerald-500 px-4 py-2 rounded-lg text-sm font-medium transition">
-        Adicionar
-      </button>
+
+      <div class="flex items-center justify-between text-xs">
+        <span id="formFeedback" class="text-zinc-400">
+          Aceita watch?v=, youtu.be/, shorts/ ou ID de 11 chars.
+        </span>
+        <button type="button" id="ytSearchBtn" class="text-emerald-400 hover:underline">
+          Buscar no YouTube
+        </button>
+      </div>
     </form>
 
     <!-- Lista de músicas -->
@@ -68,7 +89,6 @@
   <script>
     const STORAGE_KEY = 'meu_player_yt_tracks';
 
-    // Playlist inicial (você pode editar ou adicionar pela tela)
     const defaultTracks = [
       { id: 'jfKfPfyJRdk', title: 'lofi hip hop radio - beats to relax/study' },
       { id: '5qap5aO4i9A', title: 'Classic Lofi Mix' }
@@ -89,6 +109,9 @@
     const seekBar = document.getElementById('seekBar');
     const addForm = document.getElementById('addForm');
     const urlInput = document.getElementById('urlInput');
+    const titleInput = document.getElementById('titleInput');
+    const formFeedback = document.getElementById('formFeedback');
+    const ytSearchBtn = document.getElementById('ytSearchBtn');
 
     function extractVideoId(input) {
       const text = input.trim();
@@ -112,6 +135,16 @@
 
     function saveTracks() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(tracks));
+    }
+
+    function setFeedback(msg, tone = 'neutral') {
+      const colors = {
+        neutral: 'text-zinc-400',
+        warn: 'text-amber-400',
+        ok: 'text-emerald-400'
+      };
+      formFeedback.textContent = msg;
+      formFeedback.className = colors[tone] || colors.neutral;
     }
 
     function renderPlaylist() {
@@ -161,8 +194,9 @@
               playPauseBtn.textContent = 'Pause';
               const data = player.getVideoData();
               if (data?.title && tracks[currentIndex]) {
-                tracks[currentIndex].title = data.title;
-                nowTitle.textContent = data.title;
+                const track = tracks[currentIndex];
+                if (!track.customTitle) track.title = data.title;
+                nowTitle.textContent = track.title;
                 saveTracks();
                 renderPlaylist();
               }
@@ -229,16 +263,38 @@
       player.seekTo((seekBar.value / 100) * duration, true);
     });
 
-    addForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = extractVideoId(urlInput.value);
-      if (!id) {
-        alert('Link ou ID do YouTube inválido.');
+    ytSearchBtn.addEventListener('click', () => {
+      const termo = urlInput.value.trim();
+      if (!termo) {
+        setFeedback('Digite o nome da música para abrir a busca.', 'warn');
         return;
       }
-      tracks.push({ id, title: `Faixa ${id}` });
+      const url = `https://www.youtube.com/results?search_query=${encodeURIComponent(termo)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+      setFeedback('Busca aberta no YouTube. Copie o link do vídeo e cole acima.', 'neutral');
+    });
+
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const raw = urlInput.value.trim();
+      const id = extractVideoId(raw);
+
+      if (!id) {
+        setFeedback('Isso parece um nome, não um link/ID. Use "Buscar no YouTube" e cole o link.', 'warn');
+        return;
+      }
+
+      const customTitle = titleInput.value.trim();
+      tracks.push({
+        id,
+        title: customTitle || `Faixa ${id}`,
+        customTitle: Boolean(customTitle)
+      });
+
       saveTracks();
       urlInput.value = '';
+      titleInput.value = '';
+      setFeedback('Música adicionada à fila.', 'ok');
       renderPlaylist();
       if (tracks.length === 1) playIndex(0);
     });
